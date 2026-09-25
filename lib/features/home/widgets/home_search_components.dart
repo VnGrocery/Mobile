@@ -51,7 +51,7 @@ class HomeScanHeroCard extends StatelessWidget {
           // Deep enough for the white body copy to clear 4.5:1; the brand
           // green only reaches 2.6:1 under 12px white text.
           gradient: const LinearGradient(
-            colors: [AppColors.primaryGreenInk, Color(0xFF0F5F27)],
+            colors: [AppColors.primaryGreenInk, AppColors.primaryGreenDeep],
           ),
           borderRadius: BorderRadius.circular(20),
         ),
@@ -78,7 +78,10 @@ class HomeScanHeroCard extends StatelessWidget {
                       ),
                       Text(
                         l10n.homeScanHeroBody,
-                        style: const TextStyle(color: Colors.white, fontSize: 12),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                        ),
                       ),
                     ],
                   ),

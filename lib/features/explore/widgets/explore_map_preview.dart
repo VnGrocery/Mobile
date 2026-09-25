@@ -51,7 +51,7 @@ class ExploreMapPreview extends StatelessWidget {
       aspectRatio: 1.95,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: const Color(0xFFEAF6EF),
+          color: AppColors.mapLand,
           borderRadius: BorderRadius.circular(18),
         ),
         child: ClipRRect(

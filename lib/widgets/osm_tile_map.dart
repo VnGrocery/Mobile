@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:vngrocery/core/location/geo.dart';
 import 'package:vngrocery/widgets/map_projection.dart';
+import 'package:vngrocery/theme/app_colors.dart';
 
 class OsmTileProviderConfig {
   final Uri Function(int zoom, int x, int y) tileUriBuilder;
@@ -166,7 +167,7 @@ class OsmTileMap extends StatelessWidget {
 
 /// The colour of unlabelled land in the OpenStreetMap style, so a tile that has
 /// not arrived reads as map rather than as a gap.
-const Color _tilePlaceholder = Color(0xFFF2EFE9);
+const Color _tilePlaceholder = AppColors.mapTilePlaceholder;
 
 class _MapTileError extends StatelessWidget {
   const _MapTileError();
@@ -174,11 +175,11 @@ class _MapTileError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const ColoredBox(
-      color: Color(0xFFEAF6EF),
+      color: AppColors.mapLand,
       child: Center(
         child: Icon(
           Icons.map_outlined,
-          color: Color(0xFF6B8F7A),
+          color: AppColors.mapOutline,
           size: 18,
           semanticLabel: 'Map tile unavailable',
         ),
@@ -203,7 +204,7 @@ class _OsmAttribution extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
         child: Text(
           attribution,
-          style: const TextStyle(fontSize: 10, color: Color(0xFF355241)),
+          style: const TextStyle(fontSize: 10, color: AppColors.mapInk),
         ),
       ),
     );

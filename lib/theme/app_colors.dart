@@ -30,6 +30,7 @@ class AppColors {
   /// Warning colour for *text* on a light surface. warningOrange is for icons,
   /// badges and fills; as 22px type on the grey card it measures 1.97:1.
   static const Color warningText = Color(0xFFA65200);
+
   /// Green for text and numbers on a light surface. primaryGreen is the brand
   /// green for fills and icons; at text sizes on the grey card it only reaches
   /// 2.78:1, so figures use this instead (4.7:1).
@@ -43,14 +44,34 @@ class AppColors {
   static const Color card = Color(0xFFF3F5F7); // card xám phẳng
   static const Color lightGray = Color(0xFFF3F5F7);
   static const Color darkGray = Color(0xFF333333);
+
   /// Icon and label grey. Was 0xFF979899, which measured 2.9:1 on white and
   /// 2.6:1 on the grey card - the same failure textSecondary was raised for,
   /// left behind in InfoRow, the proof badge and the map search field.
   static const Color gray = Color(0xFF626864);
+
   /// Nhãn và siêu dữ liệu. Trước là 0xFF979899, chỉ đạt ~2.6:1 trên nền thẻ
   /// xám 0xFFF3F5F7 - dưới chuẩn 4.5:1 và gần như mất chữ khi cầm ngoài nắng,
   /// đúng bối cảnh dùng thật của app. Giá trị mới đạt 5.2:1 trên nền thẻ và
   /// 5.7:1 trên nền trắng.
   static const Color textSecondary = Color(0xFF626864);
   static const Color border = Color(0xFFF1F1F5);
+
+  /// Deep end of the green gradient on the home header. Was written inline as
+  /// a bare hex next to primaryGreenInk, which is how a second, slightly
+  /// different green ends up in the next gradient somebody adds.
+  static const Color primaryGreenDeep = Color(0xFF0F5F27);
+
+  /// The blue Google Maps and every other map uses for "you are here". Kept
+  /// deliberately outside the brand greens: a reader has to be able to tell
+  /// their own position from a shop pin at a glance.
+  static const Color locationBlue = Color(0xFF1A73E8);
+
+  /// Map surfaces. The same pale green was written out three times across the
+  /// map preview, the tile placeholder and the empty state, so a tweak to one
+  /// left the others behind.
+  static const Color mapLand = Color(0xFFEAF6EF);
+  static const Color mapTilePlaceholder = Color(0xFFF2EFE9);
+  static const Color mapInk = Color(0xFF355241);
+  static const Color mapOutline = Color(0xFF6B8F7A);
 }

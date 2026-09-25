@@ -4,6 +4,7 @@ import 'package:vngrocery/core/location/geo.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/features/explore_map/widgets/explore_map_pins.dart';
 import 'package:vngrocery/widgets/map_projection.dart';
+import 'package:vngrocery/theme/app_colors.dart';
 
 /// Places a pin over the map at each shop's real coordinates.
 ///
@@ -113,7 +114,7 @@ class _ReaderDot extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFF1A73E8),
+        color: AppColors.locationBlue,
         shape: BoxShape.circle,
         border: Border.all(color: Colors.white, width: 3),
         boxShadow: const [
