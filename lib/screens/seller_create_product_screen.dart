@@ -10,6 +10,8 @@ import 'package:vngrocery/features/seller_products/controllers/seller_create_pro
 import 'package:vngrocery/features/seller_products/controllers/seller_create_product_state.dart';
 import 'package:vngrocery/features/seller_products/widgets/seller_create_product_components.dart';
 import 'package:vngrocery/features/seller_products/widgets/seller_product_content_editors.dart';
+import 'package:vngrocery/features/seller_products/widgets/seller_certifications_editor.dart';
+import 'package:vngrocery/features/seller_products/widgets/seller_clips_editor.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/theme/app_palette.dart';
 
@@ -144,6 +146,23 @@ class _SellerCreateProductScreenState extends State<SellerCreateProductScreen> {
                 SellerDescriptionEditor(
                   initial: _createCubit.descBlocks,
                   onChanged: _createCubit.setDescBlocks,
+                ),
+                const SizedBox(height: 24),
+                SellerCertificationsEditor(
+                  initial: _createCubit.certifications,
+                  onChanged: _createCubit.setCertifications,
+                ),
+                const SizedBox(height: 24),
+                SellerClipsEditor(
+                  initialVideos: _createCubit.videos,
+                  initialAudios: _createCubit.audios,
+                  onRecord: (clip) => _createCubit.uploadClip(
+                    clip.bytes,
+                    filename: clip.filename,
+                    durationSec: clip.durationSec,
+                  ),
+                  onChanged: (videos, audios) =>
+                      _createCubit.setClips(videos: videos, audios: audios),
                 ),
                 if (_editing) ...[
                   const SizedBox(height: 16),

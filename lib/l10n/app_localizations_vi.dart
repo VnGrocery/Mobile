@@ -2753,6 +2753,79 @@ class AppLocalizationsVi extends AppLocalizations {
   String get accountActivityHistory => 'Lịch sử hoạt động';
 
   @override
+  String get sellerCertsTitle => 'Chứng nhận';
+
+  @override
+  String get sellerCertsHint =>
+      'Quản trị viên kiểm tra từng chứng nhận trước khi người mua thấy. Sửa một chứng nhận đã được duyệt sẽ đưa nó về hàng chờ duyệt lại.';
+
+  @override
+  String get sellerCertsAdd => 'Thêm chứng nhận';
+
+  @override
+  String get sellerCertsRemove => 'Xoá chứng nhận này';
+
+  @override
+  String get sellerCertsKindLabel => 'Loại';
+
+  @override
+  String get sellerCertsNameLabel => 'Tên chứng nhận';
+
+  @override
+  String get sellerCertsIssuerLabel => 'Đơn vị cấp';
+
+  @override
+  String get sellerCertsNumberLabel => 'Số chứng nhận';
+
+  @override
+  String get sellerCertsStarsLabel => 'Xếp hạng OCOP';
+
+  @override
+  String get sellerCertsExpiryLabel => 'Có hiệu lực đến';
+
+  @override
+  String get sellerCertsReviewedNote =>
+      'Chứng nhận này đã được duyệt. Sửa lại sẽ đưa về hàng chờ.';
+
+  @override
+  String get sellerClipsTitle => 'Clip giới thiệu';
+
+  @override
+  String get sellerClipsHint =>
+      'Một clip ngắn về hàng, tối đa 30 giây. Không bắt buộc.';
+
+  @override
+  String get sellerClipsAdd => 'Quay clip';
+
+  @override
+  String get sellerClipsRemove => 'Xoá clip này';
+
+  @override
+  String get sellerClipUploadFailed => 'Không tải được clip lên. Hãy thử lại.';
+
+  @override
+  String get sellerClipRecordTitle => 'Quay clip giới thiệu';
+
+  @override
+  String get sellerClipRecordStart => 'Bắt đầu quay';
+
+  @override
+  String get sellerClipRecordStop => 'Dừng và dùng clip';
+
+  @override
+  String sellerClipRecordHint(int seconds) {
+    return 'Tối đa $seconds giây, có tiếng.';
+  }
+
+  @override
+  String sellerClipRecordElapsed(int elapsed, int total) {
+    return '${elapsed}s / ${total}s';
+  }
+
+  @override
+  String get sellerClipRecordFailed => 'Không mở được camera.';
+
+  @override
   String get sellerSpecsTitle => 'Thông số sản phẩm';
 
   @override

@@ -1984,6 +1984,45 @@
   "activityCheckModerated": "A moderator ruled on a check",
   "activityAccountDeleted": "Deleted the account",
   "accountActivityHistory": "Activity history",
+  "sellerCertsTitle": "Certifications",
+  "sellerCertsHint": "An admin checks each claim before buyers see it. Editing a claim that was already passed sends it back for review.",
+  "sellerCertsAdd": "Add a certification",
+  "sellerCertsRemove": "Remove this certification",
+  "sellerCertsKindLabel": "Type",
+  "sellerCertsNameLabel": "Certification name",
+  "sellerCertsIssuerLabel": "Issued by",
+  "sellerCertsNumberLabel": "Certificate number",
+  "sellerCertsStarsLabel": "OCOP rating",
+  "sellerCertsExpiryLabel": "Valid until",
+  "sellerCertsReviewedNote": "This claim was already reviewed. Changing it sends it back to the queue.",
+  "sellerClipsTitle": "Demo clips",
+  "sellerClipsHint": "A short clip of the goods, up to 30 seconds. Optional.",
+  "sellerClipsAdd": "Record a clip",
+  "sellerClipsRemove": "Remove this clip",
+  "sellerClipUploadFailed": "The clip could not be uploaded. Try again.",
+  "sellerClipRecordTitle": "Record a demo clip",
+  "sellerClipRecordStart": "Start recording",
+  "sellerClipRecordStop": "Stop and use",
+  "sellerClipRecordHint": "Up to {seconds} seconds, with sound.",
+  "@sellerClipRecordHint": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerClipRecordElapsed": "{elapsed}s of {total}s",
+  "@sellerClipRecordElapsed": {
+    "placeholders": {
+      "elapsed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "sellerClipRecordFailed": "The camera is not available.",
   "sellerSpecsTitle": "Product specifications",
   "sellerSpecsHint": "What buyers ask most: origin, weight, how to store it.",
   "sellerSpecsKeyLabel": "Name",

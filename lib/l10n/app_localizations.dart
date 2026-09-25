@@ -5042,6 +5042,138 @@ abstract class AppLocalizations {
   /// **'Activity history'**
   String get accountActivityHistory;
 
+  /// No description provided for @sellerCertsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certifications'**
+  String get sellerCertsTitle;
+
+  /// No description provided for @sellerCertsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An admin checks each claim before buyers see it. Editing a claim that was already passed sends it back for review.'**
+  String get sellerCertsHint;
+
+  /// No description provided for @sellerCertsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a certification'**
+  String get sellerCertsAdd;
+
+  /// No description provided for @sellerCertsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this certification'**
+  String get sellerCertsRemove;
+
+  /// No description provided for @sellerCertsKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get sellerCertsKindLabel;
+
+  /// No description provided for @sellerCertsNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Certification name'**
+  String get sellerCertsNameLabel;
+
+  /// No description provided for @sellerCertsIssuerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued by'**
+  String get sellerCertsIssuerLabel;
+
+  /// No description provided for @sellerCertsNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificate number'**
+  String get sellerCertsNumberLabel;
+
+  /// No description provided for @sellerCertsStarsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'OCOP rating'**
+  String get sellerCertsStarsLabel;
+
+  /// No description provided for @sellerCertsExpiryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until'**
+  String get sellerCertsExpiryLabel;
+
+  /// No description provided for @sellerCertsReviewedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This claim was already reviewed. Changing it sends it back to the queue.'**
+  String get sellerCertsReviewedNote;
+
+  /// No description provided for @sellerClipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo clips'**
+  String get sellerClipsTitle;
+
+  /// No description provided for @sellerClipsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A short clip of the goods, up to 30 seconds. Optional.'**
+  String get sellerClipsHint;
+
+  /// No description provided for @sellerClipsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a clip'**
+  String get sellerClipsAdd;
+
+  /// No description provided for @sellerClipsRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this clip'**
+  String get sellerClipsRemove;
+
+  /// No description provided for @sellerClipUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The clip could not be uploaded. Try again.'**
+  String get sellerClipUploadFailed;
+
+  /// No description provided for @sellerClipRecordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a demo clip'**
+  String get sellerClipRecordTitle;
+
+  /// No description provided for @sellerClipRecordStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording'**
+  String get sellerClipRecordStart;
+
+  /// No description provided for @sellerClipRecordStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and use'**
+  String get sellerClipRecordStop;
+
+  /// No description provided for @sellerClipRecordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {seconds} seconds, with sound.'**
+  String sellerClipRecordHint(int seconds);
+
+  /// No description provided for @sellerClipRecordElapsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{elapsed}s of {total}s'**
+  String sellerClipRecordElapsed(int elapsed, int total);
+
+  /// No description provided for @sellerClipRecordFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is not available.'**
+  String get sellerClipRecordFailed;
+
   /// No description provided for @sellerSpecsTitle.
   ///
   /// In en, this message translates to:

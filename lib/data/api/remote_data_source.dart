@@ -311,6 +311,33 @@ class RemoteDataSource {
     return hash.isEmpty ? null : 'sha256:$hash';
   }
 
+  /// Stores a demo clip and returns the reference to hang on a product.
+  ///
+  /// Returns null when the server accepted the bytes but has no gateway to
+  /// serve them from, because a product carrying a clip nothing can play is
+  /// worse than a product carrying none.
+  Future<MediaRef?> uploadClip(
+    Uint8List bytes, {
+    required String filename,
+    int durationSec = 0,
+    String title = '',
+  }) async {
+    final json = await client.multipart(
+      '/v1/media/clips',
+      bytes: bytes,
+      filename: filename,
+      field: 'clip',
+    );
+    final url = json['gatewayUrl']?.toString() ?? '';
+    if (url.isEmpty) return null;
+    return MediaRef(
+      url: url,
+      contentType: json['contentType']?.toString() ?? '',
+      title: title,
+      durationSec: durationSec,
+    );
+  }
+
   Future<List<PledgeHistoryItem>> pledges(
     String shopId,
     String productId,

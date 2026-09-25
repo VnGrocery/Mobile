@@ -2767,6 +2767,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountActivityHistory => 'Activity history';
 
   @override
+  String get sellerCertsTitle => 'Certifications';
+
+  @override
+  String get sellerCertsHint =>
+      'An admin checks each claim before buyers see it. Editing a claim that was already passed sends it back for review.';
+
+  @override
+  String get sellerCertsAdd => 'Add a certification';
+
+  @override
+  String get sellerCertsRemove => 'Remove this certification';
+
+  @override
+  String get sellerCertsKindLabel => 'Type';
+
+  @override
+  String get sellerCertsNameLabel => 'Certification name';
+
+  @override
+  String get sellerCertsIssuerLabel => 'Issued by';
+
+  @override
+  String get sellerCertsNumberLabel => 'Certificate number';
+
+  @override
+  String get sellerCertsStarsLabel => 'OCOP rating';
+
+  @override
+  String get sellerCertsExpiryLabel => 'Valid until';
+
+  @override
+  String get sellerCertsReviewedNote =>
+      'This claim was already reviewed. Changing it sends it back to the queue.';
+
+  @override
+  String get sellerClipsTitle => 'Demo clips';
+
+  @override
+  String get sellerClipsHint =>
+      'A short clip of the goods, up to 30 seconds. Optional.';
+
+  @override
+  String get sellerClipsAdd => 'Record a clip';
+
+  @override
+  String get sellerClipsRemove => 'Remove this clip';
+
+  @override
+  String get sellerClipUploadFailed =>
+      'The clip could not be uploaded. Try again.';
+
+  @override
+  String get sellerClipRecordTitle => 'Record a demo clip';
+
+  @override
+  String get sellerClipRecordStart => 'Start recording';
+
+  @override
+  String get sellerClipRecordStop => 'Stop and use';
+
+  @override
+  String sellerClipRecordHint(int seconds) {
+    return 'Up to $seconds seconds, with sound.';
+  }
+
+  @override
+  String sellerClipRecordElapsed(int elapsed, int total) {
+    return '${elapsed}s of ${total}s';
+  }
+
+  @override
+  String get sellerClipRecordFailed => 'The camera is not available.';
+
+  @override
   String get sellerSpecsTitle => 'Product specifications';
 
   @override

@@ -47,9 +47,17 @@ class SellerCreateProductCubit extends Cubit<SellerCreateProductState>
   /// signed product.
   late List<SpecItem> _specs = List.of(existing?.specs ?? const []);
   late List<DescBlock> _descBlocks = List.of(existing?.descBlocks ?? const []);
+  late List<Certification> _certifications = List.of(
+    existing?.certifications ?? const [],
+  );
+  late List<MediaRef> _videos = List.of(existing?.videos ?? const []);
+  late List<MediaRef> _audios = List.of(existing?.audios ?? const []);
 
   List<SpecItem> get specs => List.unmodifiable(_specs);
   List<DescBlock> get descBlocks => List.unmodifiable(_descBlocks);
+  List<Certification> get certifications => List.unmodifiable(_certifications);
+  List<MediaRef> get videos => List.unmodifiable(_videos);
+  List<MediaRef> get audios => List.unmodifiable(_audios);
 
   void setSpecs(List<SpecItem> specs) {
     _specs = List.of(specs);
@@ -59,6 +67,42 @@ class SellerCreateProductCubit extends Cubit<SellerCreateProductState>
   void setDescBlocks(List<DescBlock> blocks) {
     _descBlocks = List.of(blocks);
     emit(state.copyWith(saved: false));
+  }
+
+  void setCertifications(List<Certification> certifications) {
+    _certifications = List.of(certifications);
+    emit(state.copyWith(saved: false));
+  }
+
+  void setClips({
+    required List<MediaRef> videos,
+    required List<MediaRef> audios,
+  }) {
+    _videos = List.of(videos);
+    _audios = List.of(audios);
+    emit(state.copyWith(saved: false));
+  }
+
+  /// Stores a recording and returns the reference to hang on the listing.
+  ///
+  /// Uploaded now rather than on save: the bytes are large, and a seller who
+  /// finds out at publish time that the clip failed has already lost the take.
+  Future<MediaRef?> uploadClip(
+    Uint8List bytes, {
+    required String filename,
+    required int durationSec,
+  }) async {
+    final remote = _repositories.products.remote;
+    if (remote == null) return null;
+    try {
+      return await remote.uploadClip(
+        bytes,
+        filename: filename,
+        durationSec: durationSec,
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Photo the seller took for the listing. This used to be a bare bool with
@@ -127,12 +171,11 @@ class SellerCreateProductCubit extends Cubit<SellerCreateProductState>
       tags: SellerProductPresenter.parseTags(tags),
       specs: _specs,
       descBlocks: _descBlocks,
-      // This form does not edit labels or clips, so an edit has to hand back
-      // what the listing already had. A save that dropped them would erase a
-      // reviewed certificate.
-      certifications: current?.certifications ?? const [],
-      videos: current?.videos ?? const [],
-      audios: current?.audios ?? const [],
+      // Seeded from the listing being edited, so an untouched form hands
+      // back what was already there rather than erasing it.
+      certifications: _certifications,
+      videos: _videos,
+      audios: _audios,
       // A photo that was not re-taken keeps the one already on the listing.
       imageUrls: imageUrls.isEmpty && photo == null
           ? (current?.imageUrls ?? const [])
