@@ -1983,6 +1983,20 @@
   "activityCertificationReviewed": "A certification was reviewed",
   "activityCheckModerated": "A moderator ruled on a check",
   "activityAccountDeleted": "Deleted the account",
+  "notificationsTitle": "Notifications",
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsEmptyTitle": "No notifications yet",
+  "notificationsEmptyBody": "This is where a decision about your shop, product or comment shows up.",
+  "notificationsFailed": "Could not load notifications",
+  "accountNotifications": "Notifications",
+  "accountNotificationsUnread": "{count} unread",
+  "@accountNotificationsUnread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "accountActivityHistory": "Activity history",
   "sellerCertsTitle": "Certifications",
   "sellerCertsHint": "An admin checks each claim before buyers see it. Editing a claim that was already passed sends it back for review.",

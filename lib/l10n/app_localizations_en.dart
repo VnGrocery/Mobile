@@ -2764,6 +2764,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityAccountDeleted => 'Deleted the account';
 
   @override
+  String get notificationsTitle => 'Notifications';
+
+  @override
+  String get notificationsMarkAllRead => 'Mark all read';
+
+  @override
+  String get notificationsEmptyTitle => 'No notifications yet';
+
+  @override
+  String get notificationsEmptyBody =>
+      'This is where a decision about your shop, product or comment shows up.';
+
+  @override
+  String get notificationsFailed => 'Could not load notifications';
+
+  @override
+  String get accountNotifications => 'Notifications';
+
+  @override
+  String accountNotificationsUnread(int count) {
+    return '$count unread';
+  }
+
+  @override
   String get accountActivityHistory => 'Activity history';
 
   @override

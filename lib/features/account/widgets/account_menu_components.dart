@@ -30,11 +30,16 @@ class AccountMenuItem extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  /// Shown before the chevron. Empty draws nothing, so a row with no count is
+  /// the same row it always was.
+  final String badge;
+
   const AccountMenuItem({
     super.key,
     required this.icon,
     required this.label,
     required this.onTap,
+    this.badge = '',
   });
 
   @override
@@ -118,11 +123,7 @@ class AccountLogoutButton extends StatelessWidget {
   final VoidCallback onTap;
   final String? selectorKey;
 
-  const AccountLogoutButton({
-    super.key,
-    required this.onTap,
-    this.selectorKey,
-  });
+  const AccountLogoutButton({super.key, required this.onTap, this.selectorKey});
 
   @override
   Widget build(BuildContext context) {

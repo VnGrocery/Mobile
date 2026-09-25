@@ -9,6 +9,7 @@ import 'package:vngrocery/screens/manual_voucher_screen.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/data/repositories.dart';
 import 'package:vngrocery/screens/activity_history_screen.dart';
+import 'package:vngrocery/screens/notifications_screen.dart';
 import 'package:vngrocery/screens/my_check_detail_screen.dart';
 import 'package:vngrocery/screens/my_checks_screen.dart';
 import 'package:vngrocery/screens/seller_voucher_screen.dart';
@@ -123,6 +124,7 @@ class Routes {
   static const myChecks = 'my_checks';
   static const myCheckDetail = 'my_check_detail';
   static const activityHistory = 'activity_history';
+  static const notifications = 'notifications';
   static const sellerEditProduct = 'seller_edit_product';
   static const sellerVouchers = 'seller_vouchers';
   static const exploreMap = 'explore_map';
@@ -201,6 +203,9 @@ class Routes {
         break;
       case activityHistory:
         page = const ActivityHistoryScreen();
+        break;
+      case notifications:
+        page = const NotificationsScreen();
         break;
       case exploreMap:
         final mapArgs =

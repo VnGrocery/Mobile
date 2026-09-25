@@ -2750,6 +2750,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get activityAccountDeleted => 'Xoá tài khoản';
 
   @override
+  String get notificationsTitle => 'Thông báo';
+
+  @override
+  String get notificationsMarkAllRead => 'Đánh dấu đã đọc';
+
+  @override
+  String get notificationsEmptyTitle => 'Chưa có thông báo';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Kết quả duyệt cửa hàng, sản phẩm hay bình luận của bạn sẽ hiện ở đây.';
+
+  @override
+  String get notificationsFailed => 'Không tải được thông báo';
+
+  @override
+  String get accountNotifications => 'Thông báo';
+
+  @override
+  String accountNotificationsUnread(int count) {
+    return '$count chưa đọc';
+  }
+
+  @override
   String get accountActivityHistory => 'Lịch sử hoạt động';
 
   @override

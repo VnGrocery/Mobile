@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vngrocery/core/ui/app_feedback.dart';
 import 'package:vngrocery/features/account/controllers/session_cubit.dart';
 import 'package:vngrocery/features/account/widgets/account_components.dart';
+import 'package:vngrocery/features/notifications/controllers/notifications_cubit.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/routes/app_routes.dart';
 import 'package:vngrocery/theme/app_colors.dart';
@@ -21,6 +22,16 @@ class AccountTab extends StatefulWidget {
 }
 
 class _AccountTabState extends State<AccountTab> {
+  /// Loaded once when the tab opens, for the unread count on the row. The
+  /// screen behind it loads its own list; this only needs the number.
+  late final NotificationsCubit _notifications = NotificationsCubit()..load();
+
+  @override
+  void dispose() {
+    _notifications.close();
+    super.dispose();
+  }
+
   void _selectTab(int index) => widget.onSelectTab?.call(index);
 
   Future<void> _editProfile(BuildContext context) async {
@@ -150,6 +161,25 @@ class _AccountTabState extends State<AccountTab> {
             icon: Icons.history,
             label: l10n.accountActivityHistory,
             onTap: () => Navigator.pushNamed(context, Routes.activityHistory),
+          ),
+          // What a moderator decided, rather than what the reader did. The
+          // count is fetched with the tab so a seller learns a listing was
+          // reviewed without opening the screen to check.
+          BlocProvider.value(
+            value: _notifications,
+            child: BlocBuilder<NotificationsCubit, NotificationsState>(
+              builder: (context, state) => AccountMenuItem(
+                key: const ValueKey('account.notifications_button'),
+                icon: Icons.notifications_none,
+                label: l10n.accountNotifications,
+                badge: state.unread > 0 ? '${state.unread}' : '',
+                onTap: () async {
+                  await Navigator.pushNamed(context, Routes.notifications);
+                  // Reading them there changes the count here.
+                  await _notifications.load();
+                },
+              ),
+            ),
           ),
           AccountSectionLabel(l10n.accountSettings),
           ValueListenableBuilder<ThemeMode>(

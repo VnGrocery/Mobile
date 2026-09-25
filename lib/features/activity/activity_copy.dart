@@ -74,9 +74,19 @@ class ActivityCopy {
         _ => Icons.thumb_up_outlined,
       };
     }
-    final verb = action.contains('.')
-        ? action.substring(action.lastIndexOf('.') + 1)
-        : action;
+    return iconForAction(action);
+  }
+
+  /// The glyph for an action code on its own, with no event around it.
+  ///
+  /// Split out so a notification about a moderation decision carries the same
+  /// icon as the log entry behind it: the two are the same event described
+  /// twice, and a reader should not have to work that out.
+  static IconData iconForAction(String action) {
+    final code = action.trim();
+    final verb = code.contains('.')
+        ? code.substring(code.lastIndexOf('.') + 1)
+        : code;
     return switch (verb) {
       'created' => Icons.add_circle_outline,
       'updated' => Icons.edit_outlined,
@@ -87,6 +97,7 @@ class ActivityCopy {
       'rejected' || 'revoked' => Icons.block_outlined,
       'committed' => Icons.link_outlined,
       'reanchored' => Icons.anchor_outlined,
+      'replied' => Icons.reply_outlined,
       'added' => Icons.add_circle_outline,
       'removed' => Icons.remove_circle_outline,
       _ => Icons.circle_outlined,

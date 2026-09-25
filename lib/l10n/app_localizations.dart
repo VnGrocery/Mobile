@@ -5036,6 +5036,48 @@ abstract class AppLocalizations {
   /// **'Deleted the account'**
   String get activityAccountDeleted;
 
+  /// No description provided for @notificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notificationsTitle;
+
+  /// No description provided for @notificationsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get notificationsMarkAllRead;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This is where a decision about your shop, product or comment shows up.'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notifications'**
+  String get notificationsFailed;
+
+  /// No description provided for @accountNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get accountNotifications;
+
+  /// No description provided for @accountNotificationsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String accountNotificationsUnread(int count);
+
   /// No description provided for @accountActivityHistory.
   ///
   /// In en, this message translates to:

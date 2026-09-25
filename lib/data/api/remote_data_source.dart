@@ -311,6 +311,35 @@ class RemoteDataSource {
     return hash.isEmpty ? null : 'sha256:$hash';
   }
 
+  /// The reader's messages, newest first, with the unread total.
+  ///
+  /// The count spans everything, not this page: a badge that stopped at the
+  /// page size would stop growing for somebody who never opens the list.
+  Future<(List<AppNotification>, int)> notifications({int limit = 50}) async {
+    final json = await client.get(
+      '/v1/me/notifications',
+      query: {'limit': '$limit'},
+    );
+    final items = (json['items'] as List? ?? const [])
+        .whereType<Map<String, Object?>>()
+        .map(AppNotification.fromJson)
+        .toList();
+    return (items, (json['unread'] as num?)?.toInt() ?? 0);
+  }
+
+  /// Marks one message read and returns the unread total left.
+  Future<int> markNotificationRead(String notificationId) async {
+    final json = await client.post(
+      '/v1/me/notifications/$notificationId/read',
+    );
+    return (json['unread'] as num?)?.toInt() ?? 0;
+  }
+
+  Future<int> markAllNotificationsRead() async {
+    final json = await client.post('/v1/me/notifications/read-all');
+    return (json['unread'] as num?)?.toInt() ?? 0;
+  }
+
   /// Stores a demo clip and returns the reference to hang on a product.
   ///
   /// Returns null when the server accepted the bytes but has no gateway to
