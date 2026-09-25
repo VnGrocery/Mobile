@@ -12,7 +12,9 @@ import 'package:vngrocery/features/products/widgets/price_history_chart.dart';
 import 'package:vngrocery/features/products/widgets/product_change_log.dart';
 import 'package:vngrocery/features/products/widgets/freshness_self_report_sheet.dart';
 import 'package:vngrocery/features/products/widgets/product_detail_components.dart';
+import 'package:vngrocery/features/products/widgets/product_certifications.dart';
 import 'package:vngrocery/features/products/widgets/product_info_blocks.dart';
+import 'package:vngrocery/features/products/widgets/product_media_clips.dart';
 import 'package:vngrocery/features/products/widgets/scanned_lot_card.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/features/products/controllers/product_comments_cubit.dart';
@@ -223,9 +225,26 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       // What the seller says about the goods, after the score
                       // and the proof rather than before them: the claims are
                       // the least verifiable thing on this screen.
+                      // Certifications before the seller's own spec table:
+                      // a label somebody else checked outranks a claim the
+                      // seller typed in.
+                      if (product.certifications.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        ProductCertifications(
+                          certifications: product.certifications,
+                        ),
+                      ],
                       if (product.specs.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         ProductSpecsTable(specs: product.specs),
+                      ],
+                      if (product.videos.isNotEmpty ||
+                          product.audios.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        ProductMediaClips(
+                          videos: product.videos,
+                          audios: product.audios,
+                        ),
                       ],
                       const SizedBox(height: 16),
                       ProductDescriptionBlocks(

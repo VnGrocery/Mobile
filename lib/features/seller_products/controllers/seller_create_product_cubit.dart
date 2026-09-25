@@ -127,6 +127,12 @@ class SellerCreateProductCubit extends Cubit<SellerCreateProductState>
       tags: SellerProductPresenter.parseTags(tags),
       specs: _specs,
       descBlocks: _descBlocks,
+      // This form does not edit labels or clips, so an edit has to hand back
+      // what the listing already had. A save that dropped them would erase a
+      // reviewed certificate.
+      certifications: current?.certifications ?? const [],
+      videos: current?.videos ?? const [],
+      audios: current?.audios ?? const [],
       // A photo that was not re-taken keeps the one already on the listing.
       imageUrls: imageUrls.isEmpty && photo == null
           ? (current?.imageUrls ?? const [])

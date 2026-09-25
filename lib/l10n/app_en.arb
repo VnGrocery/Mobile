@@ -470,6 +470,51 @@
   "productDetailShopCodeLabel": "Store code",
   "productDetailFreshnessNoteLabel": "Product note",
   "productDetailViewStoreInfo": "View store details",
+  "productCertificationsTitle": "Certifications",
+  "productCertificationsPendingNote": "Awaiting review — not verified yet.",
+  "productCertificationsExpiredNote": "This certificate has expired.",
+  "productCertificationsIssuer": "Issued by {issuer}",
+  "@productCertificationsIssuer": {
+    "placeholders": {
+      "issuer": {
+        "type": "String"
+      }
+    }
+  },
+  "productCertificationsNumber": "No. {number}",
+  "@productCertificationsNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "productCertificationsValidUntil": "Valid until {date}",
+  "@productCertificationsValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "productCertificationsOcopStars": "OCOP {stars} star",
+  "@productCertificationsOcopStars": {
+    "placeholders": {
+      "stars": {
+        "type": "int"
+      }
+    }
+  },
+  "productCertKindOcop": "OCOP",
+  "productCertKindVietgap": "VietGAP",
+  "productCertKindGlobalgap": "GlobalG.A.P.",
+  "productCertKindOrganic": "Organic",
+  "productCertKindHaccp": "HACCP",
+  "productCertKindOther": "Certification",
+  "productMediaTitle": "Demo clips",
+  "productMediaVideo": "Video",
+  "productMediaAudio": "Audio",
+  "productMediaUnavailable": "This clip could not be played.",
   "reviewTitle": "Store review",
   "reviewIntroTitle": "How was your experience?",
   "reviewIntroBody": "Your review helps the community choose better products.",

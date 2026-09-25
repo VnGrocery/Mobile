@@ -60,6 +60,115 @@ class DescBlock {
   };
 }
 
+/// One certification a seller claims for a product.
+///
+/// [status] and the reviewer fields are the server's, never the app's: the
+/// form that submits a certification does not send them, because a seller who
+/// could set them would verify their own OCOP claim. The app only displays
+/// what the server ruled.
+class Certification {
+  static const statusPending = 'pending_review';
+  static const statusVerified = 'verified';
+  static const statusRejected = 'rejected';
+
+  final String certId;
+
+  /// ocop | vietgap | globalgap | organic | haccp | other
+  final String kind;
+  final String name;
+  final String issuer;
+  final String certificateNo;
+
+  /// 1-5, and only for OCOP.
+  final int ocopStars;
+
+  final DateTime? issuedAt;
+  final DateTime? expiresAt;
+  final String documentUrl;
+  final String status;
+  final String reviewNote;
+
+  /// Computed by the server against its own clock. A lapsed certificate is not
+  /// a rejected one, and the app must not show it as current either.
+  final bool expired;
+
+  const Certification({
+    required this.certId,
+    required this.kind,
+    this.name = '',
+    this.issuer = '',
+    this.certificateNo = '',
+    this.ocopStars = 0,
+    this.issuedAt,
+    this.expiresAt,
+    this.documentUrl = '',
+    this.status = statusPending,
+    this.reviewNote = '',
+    this.expired = false,
+  });
+
+  /// Whether this label may be shown as proof of anything. Verified but past
+  /// its expiry date does not count.
+  bool get trusted => status == statusVerified && !expired;
+
+  factory Certification.fromJson(Map<String, Object?> json) => Certification(
+    certId: json['certId'] as String? ?? '',
+    kind: json['kind'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    issuer: json['issuer'] as String? ?? '',
+    certificateNo: json['certificateNo'] as String? ?? '',
+    ocopStars: (json['ocopStars'] as num?)?.toInt() ?? 0,
+    issuedAt: optionalDateTime(json['issuedAt']),
+    expiresAt: optionalDateTime(json['expiresAt']),
+    documentUrl: (json['documentUrl'] ?? json['documentCid']) as String? ?? '',
+    status: json['status'] as String? ?? statusPending,
+    reviewNote: json['reviewNote'] as String? ?? '',
+    expired: json['expired'] as bool? ?? false,
+  );
+
+  Map<String, Object?> toJson() => {
+    if (certId.isNotEmpty) 'certId': certId,
+    'kind': kind,
+    if (name.isNotEmpty) 'name': name,
+    if (issuer.isNotEmpty) 'issuer': issuer,
+    if (certificateNo.isNotEmpty) 'certificateNo': certificateNo,
+    if (ocopStars > 0) 'ocopStars': ocopStars,
+    if (issuedAt != null) 'issuedAt': issuedAt!.toUtc().toIso8601String(),
+    if (expiresAt != null) 'expiresAt': expiresAt!.toUtc().toIso8601String(),
+    if (documentUrl.isNotEmpty) 'documentCid': documentUrl,
+  };
+}
+
+/// One video or audio clip attached to a product.
+class MediaRef {
+  /// A gateway URL by the time it reaches the app, like [DescBlock.imageUrl].
+  final String url;
+  final String contentType;
+  final String title;
+  final int durationSec;
+
+  const MediaRef({
+    required this.url,
+    this.contentType = '',
+    this.title = '',
+    this.durationSec = 0,
+  });
+
+  factory MediaRef.fromJson(Map<String, Object?> json) => MediaRef(
+    url: (json['url'] ?? json['cid']) as String? ?? '',
+    contentType: json['contentType'] as String? ?? '',
+    title: json['title'] as String? ?? '',
+    durationSec: (json['durationSec'] as num?)?.toInt() ?? 0,
+  );
+
+  Map<String, Object?> toJson() => {
+    'cid': url,
+    if (contentType.isNotEmpty) 'contentType': contentType,
+    if (title.isNotEmpty) 'title': title,
+    if (durationSec > 0) 'durationSec': durationSec,
+  };
+}
+
 class Product {
   final String id;
   final String shopId;
@@ -87,6 +196,16 @@ class Product {
   /// [description], which is every product created before this existed.
   List<DescBlock> descBlocks;
 
+  /// Labels the seller claims, in whatever state the server has ruled them.
+  /// Includes pending and rejected ones: hiding those from the seller's own
+  /// screen would leave them wondering where their submission went.
+  List<Certification> certifications;
+
+  /// Demo clips. Videos and audio are kept apart because they are played by
+  /// different widgets, not because the server treats them differently.
+  List<MediaRef> videos;
+  List<MediaRef> audios;
+
   /// When the seller first published it. Null for a product the server has not
   /// dated, which is the local fixture rather than anything real.
   final DateTime? createdAt;
@@ -106,6 +225,9 @@ class Product {
     this.imageUrls = const [],
     this.specs = const [],
     this.descBlocks = const [],
+    this.certifications = const [],
+    this.videos = const [],
+    this.audios = const [],
     this.createdAt,
   });
 
@@ -127,6 +249,9 @@ class Product {
     List<String>? imageUrls,
     List<SpecItem>? specs,
     List<DescBlock>? descBlocks,
+    List<Certification>? certifications,
+    List<MediaRef>? videos,
+    List<MediaRef>? audios,
   }) {
     return Product(
       id: id,
@@ -146,6 +271,9 @@ class Product {
       // optimistic status change.
       specs: specs ?? this.specs,
       descBlocks: descBlocks ?? this.descBlocks,
+      certifications: certifications ?? this.certifications,
+      videos: videos ?? this.videos,
+      audios: audios ?? this.audios,
       createdAt: createdAt,
     );
   }
@@ -166,6 +294,9 @@ class Product {
       imageUrls: stringList(json['imageUrls']),
       specs: _listOf(json['specs'], SpecItem.fromJson),
       descBlocks: _listOf(json['descBlocks'], DescBlock.fromJson),
+      certifications: _listOf(json['certifications'], Certification.fromJson),
+      videos: _listOf(json['videos'], MediaRef.fromJson),
+      audios: _listOf(json['audios'], MediaRef.fromJson),
       createdAt: optionalDateTime(json['createdAt']),
     );
   }
@@ -185,6 +316,9 @@ class Product {
     'imageUrls': imageUrls,
     'specs': specs.map((item) => item.toJson()).toList(),
     'descBlocks': descBlocks.map((block) => block.toJson()).toList(),
+    'certifications': certifications.map((item) => item.toJson()).toList(),
+    'videos': videos.map((item) => item.toJson()).toList(),
+    'audios': audios.map((item) => item.toJson()).toList(),
   };
 }
 

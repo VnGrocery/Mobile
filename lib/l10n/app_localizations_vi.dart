@@ -1158,6 +1158,66 @@ class AppLocalizationsVi extends AppLocalizations {
   String get productDetailViewStoreInfo => 'Xem thông tin cửa hàng';
 
   @override
+  String get productCertificationsTitle => 'Chứng nhận';
+
+  @override
+  String get productCertificationsPendingNote =>
+      'Đang chờ duyệt — chưa được xác minh.';
+
+  @override
+  String get productCertificationsExpiredNote => 'Chứng nhận này đã hết hạn.';
+
+  @override
+  String productCertificationsIssuer(String issuer) {
+    return 'Do $issuer cấp';
+  }
+
+  @override
+  String productCertificationsNumber(String number) {
+    return 'Số $number';
+  }
+
+  @override
+  String productCertificationsValidUntil(String date) {
+    return 'Có hiệu lực đến $date';
+  }
+
+  @override
+  String productCertificationsOcopStars(int stars) {
+    return 'OCOP $stars sao';
+  }
+
+  @override
+  String get productCertKindOcop => 'OCOP';
+
+  @override
+  String get productCertKindVietgap => 'VietGAP';
+
+  @override
+  String get productCertKindGlobalgap => 'GlobalG.A.P.';
+
+  @override
+  String get productCertKindOrganic => 'Hữu cơ';
+
+  @override
+  String get productCertKindHaccp => 'HACCP';
+
+  @override
+  String get productCertKindOther => 'Chứng nhận';
+
+  @override
+  String get productMediaTitle => 'Clip giới thiệu';
+
+  @override
+  String get productMediaVideo => 'Video';
+
+  @override
+  String get productMediaAudio => 'Âm thanh';
+
+  @override
+  String get productMediaUnavailable => 'Không phát được clip này.';
+
+  @override
   String get reviewTitle => 'Đánh giá cửa hàng';
 
   @override

@@ -60,6 +60,7 @@ dependencies:
   # can only be written to app-private storage, where nothing else can reach
   # it, and "In tem" stays the button that lied about printing.
   share_plus: ^13.3.0
+  video_player: ^2.14.0
 
 
 dev_dependencies:

@@ -1161,6 +1161,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productDetailViewStoreInfo => 'View store details';
 
   @override
+  String get productCertificationsTitle => 'Certifications';
+
+  @override
+  String get productCertificationsPendingNote =>
+      'Awaiting review — not verified yet.';
+
+  @override
+  String get productCertificationsExpiredNote =>
+      'This certificate has expired.';
+
+  @override
+  String productCertificationsIssuer(String issuer) {
+    return 'Issued by $issuer';
+  }
+
+  @override
+  String productCertificationsNumber(String number) {
+    return 'No. $number';
+  }
+
+  @override
+  String productCertificationsValidUntil(String date) {
+    return 'Valid until $date';
+  }
+
+  @override
+  String productCertificationsOcopStars(int stars) {
+    return 'OCOP $stars star';
+  }
+
+  @override
+  String get productCertKindOcop => 'OCOP';
+
+  @override
+  String get productCertKindVietgap => 'VietGAP';
+
+  @override
+  String get productCertKindGlobalgap => 'GlobalG.A.P.';
+
+  @override
+  String get productCertKindOrganic => 'Organic';
+
+  @override
+  String get productCertKindHaccp => 'HACCP';
+
+  @override
+  String get productCertKindOther => 'Certification';
+
+  @override
+  String get productMediaTitle => 'Demo clips';
+
+  @override
+  String get productMediaVideo => 'Video';
+
+  @override
+  String get productMediaAudio => 'Audio';
+
+  @override
+  String get productMediaUnavailable => 'This clip could not be played.';
+
+  @override
   String get reviewTitle => 'Store review';
 
   @override

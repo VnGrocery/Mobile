@@ -2204,6 +2204,108 @@ abstract class AppLocalizations {
   /// **'View store details'**
   String get productDetailViewStoreInfo;
 
+  /// No description provided for @productCertificationsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Certifications'**
+  String get productCertificationsTitle;
+
+  /// No description provided for @productCertificationsPendingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting review — not verified yet.'**
+  String get productCertificationsPendingNote;
+
+  /// No description provided for @productCertificationsExpiredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This certificate has expired.'**
+  String get productCertificationsExpiredNote;
+
+  /// No description provided for @productCertificationsIssuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued by {issuer}'**
+  String productCertificationsIssuer(String issuer);
+
+  /// No description provided for @productCertificationsNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'No. {number}'**
+  String productCertificationsNumber(String number);
+
+  /// No description provided for @productCertificationsValidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String productCertificationsValidUntil(String date);
+
+  /// No description provided for @productCertificationsOcopStars.
+  ///
+  /// In en, this message translates to:
+  /// **'OCOP {stars} star'**
+  String productCertificationsOcopStars(int stars);
+
+  /// No description provided for @productCertKindOcop.
+  ///
+  /// In en, this message translates to:
+  /// **'OCOP'**
+  String get productCertKindOcop;
+
+  /// No description provided for @productCertKindVietgap.
+  ///
+  /// In en, this message translates to:
+  /// **'VietGAP'**
+  String get productCertKindVietgap;
+
+  /// No description provided for @productCertKindGlobalgap.
+  ///
+  /// In en, this message translates to:
+  /// **'GlobalG.A.P.'**
+  String get productCertKindGlobalgap;
+
+  /// No description provided for @productCertKindOrganic.
+  ///
+  /// In en, this message translates to:
+  /// **'Organic'**
+  String get productCertKindOrganic;
+
+  /// No description provided for @productCertKindHaccp.
+  ///
+  /// In en, this message translates to:
+  /// **'HACCP'**
+  String get productCertKindHaccp;
+
+  /// No description provided for @productCertKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Certification'**
+  String get productCertKindOther;
+
+  /// No description provided for @productMediaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo clips'**
+  String get productMediaTitle;
+
+  /// No description provided for @productMediaVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get productMediaVideo;
+
+  /// No description provided for @productMediaAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get productMediaAudio;
+
+  /// No description provided for @productMediaUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This clip could not be played.'**
+  String get productMediaUnavailable;
+
   /// No description provided for @reviewTitle.
   ///
   /// In en, this message translates to:

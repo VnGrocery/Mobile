@@ -228,6 +228,15 @@ class RemoteDataSource {
       // hold has to be sent back, touched or not.
       'specs': product.specs.map((item) => item.toJson()).toList(),
       'descBlocks': product.descBlocks.map((block) => block.toJson()).toList(),
+      // Sent back untouched by every edit. The server carries each label's
+      // verdict forward by certId, so omitting them here would not just hide
+      // them: it would delete a seller's verified OCOP certificate the next
+      // time they corrected a price.
+      'certifications': product.certifications
+          .map((item) => item.toJson())
+          .toList(),
+      'videos': product.videos.map((item) => item.toJson()).toList(),
+      'audios': product.audios.map((item) => item.toJson()).toList(),
       'freshnessNote': product.freshnessNote,
       'freshnessScore': product.freshnessScore,
       'price': product.price,
