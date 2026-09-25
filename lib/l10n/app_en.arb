@@ -868,6 +868,22 @@
     "description": "Title of the buyer self-scoring sheet."
   },
   "freshnessReportSelfReportedNote": "Buyer self-reported. This is your impression, not an inspection result.",
+  "freshnessModeTitle": "How should this be scored?",
+  "freshnessModeManual": "I score it myself",
+  "freshnessModeManualHint": "You set the number. The server queues the photo and an AI pass re-scores it before anything is anchored.",
+  "freshnessModeDevice": "Let the AI on this phone score it",
+  "freshnessModeDeviceHint": "The model runs here, then the server checks its answer against its own pass before anchoring.",
+  "freshnessModeDeviceRunning": "Scoring on this phone...",
+  "freshnessModeDeviceUnavailable": "The on-device model could not run on this build, so nothing was scored here. Score it yourself and the server will still re-check it.",
+  "freshnessReportDeviceScored": "Scored on this phone. The server re-checks it before anchoring; you can still change the number.",
+  "freshnessReportDeviceConfidence": "Model confidence {percent}%",
+  "@freshnessReportDeviceConfidence": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
   "@freshnessReportSelfReportedNote": {
     "description": "States that the score is unverified, so it is not mistaken for the pledge score."
   },

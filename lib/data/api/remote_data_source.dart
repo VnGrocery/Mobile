@@ -407,6 +407,17 @@ class RemoteDataSource {
     required String imageHash,
     String imageCid = '',
     String comment = '',
+
+    /// `manual` when the reporter chose the number, `device` when the model on
+    /// their phone did. The server keeps the two apart because only one of
+    /// them is worth comparing against its own pass, and it must not be
+    /// guessed from the payload.
+    String scoreSource = 'manual',
+
+    /// The on-device model's own confidence. Left at 0 for a manual score: a
+    /// person dragging a slider has no confidence figure, and inventing one
+    /// would make an opinion look measured.
+    double confidence = 0,
   }) => client.post(
     '/v1/shops/$shopId/products/$productId/freshness-reports',
     body: {
@@ -415,6 +426,8 @@ class RemoteDataSource {
       'comment': comment,
       'imageHash': imageHash,
       'imageCid': imageCid,
+      'scoreSource': scoreSource,
+      'confidence': confidence,
     },
   );
 

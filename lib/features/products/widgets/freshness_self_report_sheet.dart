@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:vngrocery/core/network/api_exception.dart';
 import 'package:vngrocery/core/ui/app_feedback.dart';
 import 'package:vngrocery/data/repositories.dart';
+import 'package:vngrocery/features/products/widgets/freshness_mode_sheet.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/screens/camera_capture_screen.dart';
 import 'package:vngrocery/theme/app_colors.dart';
@@ -40,11 +41,19 @@ class FreshnessSelfReportSheet extends StatefulWidget {
   final String productId;
   final Uint8List photo;
 
+  /// How the number was arrived at. Mode 1 is the reporter's own judgement;
+  /// Mode 2 is the model on their phone, whose verdict seeds the form and
+  /// travels with it so the server can compare the two passes.
+  final FreshnessScoreMode mode;
+  final DeviceFreshnessScore? deviceScore;
+
   const FreshnessSelfReportSheet({
     super.key,
     required this.shopId,
     required this.productId,
     required this.photo,
+    this.mode = FreshnessScoreMode.manual,
+    this.deviceScore,
   });
 
   /// Takes the photo, then collects the score. Returns true when a report was
@@ -63,6 +72,9 @@ class FreshnessSelfReportSheet extends StatefulWidget {
     );
     if (photo == null || !context.mounted) return false;
 
+    final chosen = await FreshnessModeSheet.show(context, photo: photo);
+    if (chosen == null || !context.mounted) return false;
+
     final filed = await showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
@@ -70,6 +82,8 @@ class FreshnessSelfReportSheet extends StatefulWidget {
         shopId: shopId,
         productId: productId,
         photo: photo,
+        mode: chosen.$1,
+        deviceScore: chosen.$2,
       ),
     );
     return filed ?? false;
@@ -85,9 +99,19 @@ class _FreshnessSelfReportSheetState extends State<FreshnessSelfReportSheet> {
 
   /// Starts mid-scale rather than at 10. A slider parked on the best score
   /// collects a best score from everyone who taps submit without thinking.
-  double _score = 5;
-  String _category = _categories.keys.first;
+  late double _score;
+  late String _category;
   bool _sending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Mode 2 seeds the form from the model and leaves it editable: the person
+    // is standing in front of the produce and the model is not.
+    final device = widget.deviceScore;
+    _score = device?.score ?? 5;
+    _category = device?.category ?? _categories.keys.first;
+  }
 
   @override
   void dispose() {
@@ -120,6 +144,12 @@ class _FreshnessSelfReportSheetState extends State<FreshnessSelfReportSheet> {
         imageHash: stored['imageHash']?.toString() ?? '',
         imageCid: stored['imageCid']?.toString() ?? '',
         comment: _comment.text.trim(),
+        scoreSource: widget.mode == FreshnessScoreMode.device
+            ? 'device'
+            : 'manual',
+        // Only the model has a confidence. A manual report sends 0 rather than
+        // a stand-in, so the server can tell the two apart.
+        confidence: widget.deviceScore?.confidence ?? 0,
       );
       if (!mounted) return;
       Navigator.of(context).pop(true);
@@ -171,9 +201,21 @@ class _FreshnessSelfReportSheetState extends State<FreshnessSelfReportSheet> {
             ),
             const SizedBox(height: 4),
             Text(
-              l10n.freshnessReportSelfReportedNote,
+              widget.mode == FreshnessScoreMode.device
+                  ? l10n.freshnessReportDeviceScored
+                  : l10n.freshnessReportSelfReportedNote,
               style: TextStyle(fontSize: 12, color: palette.textSecondary),
             ),
+            if (widget.deviceScore case final device?)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                  l10n.freshnessReportDeviceConfidence(
+                    (device.confidence * 100).toStringAsFixed(0),
+                  ),
+                  style: TextStyle(fontSize: 12, color: palette.textSecondary),
+                ),
+              ),
             const SizedBox(height: 16),
             ClipRRect(
               borderRadius: BorderRadius.circular(12),

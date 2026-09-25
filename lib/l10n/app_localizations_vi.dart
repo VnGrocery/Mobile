@@ -1524,6 +1524,39 @@ class AppLocalizationsVi extends AppLocalizations {
       'Người mua tự chấm. Điểm này là cảm nhận của bạn, không phải kết quả kiểm định.';
 
   @override
+  String get freshnessModeTitle => 'Chấm điểm bằng cách nào?';
+
+  @override
+  String get freshnessModeManual => 'Tôi tự chấm';
+
+  @override
+  String get freshnessModeManualHint =>
+      'Bạn tự đặt điểm. Máy chủ xếp ảnh vào hàng đợi và AI chấm lại trước khi ghi lên chuỗi.';
+
+  @override
+  String get freshnessModeDevice => 'Để AI trên máy chấm';
+
+  @override
+  String get freshnessModeDeviceHint =>
+      'Mô hình chạy ngay trên máy, sau đó máy chủ đối chiếu với lượt chấm của mình rồi mới ghi lên chuỗi.';
+
+  @override
+  String get freshnessModeDeviceRunning => 'Đang chấm trên máy...';
+
+  @override
+  String get freshnessModeDeviceUnavailable =>
+      'Mô hình trên máy không chạy được ở bản dựng này nên chưa có điểm nào. Bạn tự chấm, máy chủ vẫn sẽ kiểm tra lại.';
+
+  @override
+  String get freshnessReportDeviceScored =>
+      'Điểm do AI trên máy chấm. Máy chủ sẽ kiểm tra lại trước khi ghi lên chuỗi; bạn vẫn sửa được điểm.';
+
+  @override
+  String freshnessReportDeviceConfidence(String percent) {
+    return 'Độ tin cậy của mô hình $percent%';
+  }
+
+  @override
   String get freshnessReportPhotoHint => 'Chụp đúng phần hàng bạn muốn nói tới';
 
   @override

@@ -2858,6 +2858,60 @@ abstract class AppLocalizations {
   /// **'Buyer self-reported. This is your impression, not an inspection result.'**
   String get freshnessReportSelfReportedNote;
 
+  /// No description provided for @freshnessModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How should this be scored?'**
+  String get freshnessModeTitle;
+
+  /// No description provided for @freshnessModeManual.
+  ///
+  /// In en, this message translates to:
+  /// **'I score it myself'**
+  String get freshnessModeManual;
+
+  /// No description provided for @freshnessModeManualHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You set the number. The server queues the photo and an AI pass re-scores it before anything is anchored.'**
+  String get freshnessModeManualHint;
+
+  /// No description provided for @freshnessModeDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Let the AI on this phone score it'**
+  String get freshnessModeDevice;
+
+  /// No description provided for @freshnessModeDeviceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The model runs here, then the server checks its answer against its own pass before anchoring.'**
+  String get freshnessModeDeviceHint;
+
+  /// No description provided for @freshnessModeDeviceRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Scoring on this phone...'**
+  String get freshnessModeDeviceRunning;
+
+  /// No description provided for @freshnessModeDeviceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The on-device model could not run on this build, so nothing was scored here. Score it yourself and the server will still re-check it.'**
+  String get freshnessModeDeviceUnavailable;
+
+  /// No description provided for @freshnessReportDeviceScored.
+  ///
+  /// In en, this message translates to:
+  /// **'Scored on this phone. The server re-checks it before anchoring; you can still change the number.'**
+  String get freshnessReportDeviceScored;
+
+  /// No description provided for @freshnessReportDeviceConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Model confidence {percent}%'**
+  String freshnessReportDeviceConfidence(String percent);
+
   /// Hint on the camera screen opened before the rating sheet.
   ///
   /// In en, this message translates to:

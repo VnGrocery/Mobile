@@ -1532,6 +1532,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Buyer self-reported. This is your impression, not an inspection result.';
 
   @override
+  String get freshnessModeTitle => 'How should this be scored?';
+
+  @override
+  String get freshnessModeManual => 'I score it myself';
+
+  @override
+  String get freshnessModeManualHint =>
+      'You set the number. The server queues the photo and an AI pass re-scores it before anything is anchored.';
+
+  @override
+  String get freshnessModeDevice => 'Let the AI on this phone score it';
+
+  @override
+  String get freshnessModeDeviceHint =>
+      'The model runs here, then the server checks its answer against its own pass before anchoring.';
+
+  @override
+  String get freshnessModeDeviceRunning => 'Scoring on this phone...';
+
+  @override
+  String get freshnessModeDeviceUnavailable =>
+      'The on-device model could not run on this build, so nothing was scored here. Score it yourself and the server will still re-check it.';
+
+  @override
+  String get freshnessReportDeviceScored =>
+      'Scored on this phone. The server re-checks it before anchoring; you can still change the number.';
+
+  @override
+  String freshnessReportDeviceConfidence(String percent) {
+    return 'Model confidence $percent%';
+  }
+
+  @override
   String get freshnessReportPhotoHint =>
       'Photograph the part of the goods you mean';
 
