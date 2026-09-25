@@ -4790,6 +4790,96 @@ abstract class AppLocalizations {
   /// **'Created the account'**
   String get activityAccountCreated;
 
+  /// No description provided for @activityProductCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Added a product'**
+  String get activityProductCreated;
+
+  /// No description provided for @activityProductUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited a product'**
+  String get activityProductUpdated;
+
+  /// No description provided for @activityProductDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted a product'**
+  String get activityProductDeleted;
+
+  /// No description provided for @activityProductModerated.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator ruled on a product'**
+  String get activityProductModerated;
+
+  /// No description provided for @activityShopCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened the shop'**
+  String get activityShopCreated;
+
+  /// No description provided for @activityShopDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed the shop'**
+  String get activityShopDeleted;
+
+  /// No description provided for @activityShopModerated.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator ruled on the shop'**
+  String get activityShopModerated;
+
+  /// No description provided for @activityCommentApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'A comment was approved'**
+  String get activityCommentApproved;
+
+  /// No description provided for @activityCommentRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'A comment was held back'**
+  String get activityCommentRejected;
+
+  /// No description provided for @activityFreshnessCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Reported freshness'**
+  String get activityFreshnessCreated;
+
+  /// No description provided for @activityFreshnessReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Freshness report re-scored'**
+  String get activityFreshnessReviewed;
+
+  /// No description provided for @activityFreshnessModerated.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator ruled on a freshness report'**
+  String get activityFreshnessModerated;
+
+  /// No description provided for @activityCertificationReviewed.
+  ///
+  /// In en, this message translates to:
+  /// **'A certification was reviewed'**
+  String get activityCertificationReviewed;
+
+  /// No description provided for @activityCheckModerated.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator ruled on a check'**
+  String get activityCheckModerated;
+
+  /// No description provided for @activityAccountDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleted the account'**
+  String get activityAccountDeleted;
+
   /// No description provided for @accountActivityHistory.
   ///
   /// In en, this message translates to:

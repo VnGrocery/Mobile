@@ -588,7 +588,9 @@
   "scannedLotCommitted": "Người bán ghi nhận ngày {date}",
   "@scannedLotCommitted": {
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "freshnessReportAction": "Chấm độ tươi",
@@ -1268,6 +1270,21 @@
   "activityPledgeReanchored": "Neo lại cam kết lên chuỗi",
   "activityShopUpdated": "Cập nhật cửa hàng",
   "activityAccountCreated": "Tạo tài khoản",
+  "activityProductCreated": "Thêm sản phẩm",
+  "activityProductUpdated": "Sửa sản phẩm",
+  "activityProductDeleted": "Xoá sản phẩm",
+  "activityProductModerated": "Quản trị viên xử lý sản phẩm",
+  "activityShopCreated": "Mở cửa hàng",
+  "activityShopDeleted": "Đóng cửa hàng",
+  "activityShopModerated": "Quản trị viên xử lý cửa hàng",
+  "activityCommentApproved": "Bình luận được duyệt",
+  "activityCommentRejected": "Bình luận bị giữ lại",
+  "activityFreshnessCreated": "Báo cáo độ tươi",
+  "activityFreshnessReviewed": "Báo cáo độ tươi được chấm lại",
+  "activityFreshnessModerated": "Quản trị viên xử lý báo cáo độ tươi",
+  "activityCertificationReviewed": "Chứng nhận được xét duyệt",
+  "activityCheckModerated": "Quản trị viên xử lý lượt kiểm tra",
+  "activityAccountDeleted": "Xoá tài khoản",
   "accountActivityHistory": "Lịch sử hoạt động",
   "sellerSpecsTitle": "Thông số sản phẩm",
   "sellerSpecsHint": "Những thứ người mua hay hỏi: xuất xứ, trọng lượng, cách bảo quản.",

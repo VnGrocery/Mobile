@@ -2624,6 +2624,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get activityAccountCreated => 'Created the account';
 
   @override
+  String get activityProductCreated => 'Added a product';
+
+  @override
+  String get activityProductUpdated => 'Edited a product';
+
+  @override
+  String get activityProductDeleted => 'Deleted a product';
+
+  @override
+  String get activityProductModerated => 'A moderator ruled on a product';
+
+  @override
+  String get activityShopCreated => 'Opened the shop';
+
+  @override
+  String get activityShopDeleted => 'Closed the shop';
+
+  @override
+  String get activityShopModerated => 'A moderator ruled on the shop';
+
+  @override
+  String get activityCommentApproved => 'A comment was approved';
+
+  @override
+  String get activityCommentRejected => 'A comment was held back';
+
+  @override
+  String get activityFreshnessCreated => 'Reported freshness';
+
+  @override
+  String get activityFreshnessReviewed => 'Freshness report re-scored';
+
+  @override
+  String get activityFreshnessModerated =>
+      'A moderator ruled on a freshness report';
+
+  @override
+  String get activityCertificationReviewed => 'A certification was reviewed';
+
+  @override
+  String get activityCheckModerated => 'A moderator ruled on a check';
+
+  @override
+  String get activityAccountDeleted => 'Deleted the account';
+
+  @override
   String get accountActivityHistory => 'Activity history';
 
   @override

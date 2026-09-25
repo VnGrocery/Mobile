@@ -854,7 +854,9 @@
   "@scannedLotCommitted": {
     "description": "When the seller committed the scanned lot.",
     "placeholders": {
-      "date": { "type": "String" }
+      "date": {
+        "type": "String"
+      }
     }
   },
   "freshnessReportAction": "Rate freshness",
@@ -1905,6 +1907,21 @@
   "activityPledgeReanchored": "Re-anchored a pledge on chain",
   "activityShopUpdated": "Updated the shop",
   "activityAccountCreated": "Created the account",
+  "activityProductCreated": "Added a product",
+  "activityProductUpdated": "Edited a product",
+  "activityProductDeleted": "Deleted a product",
+  "activityProductModerated": "A moderator ruled on a product",
+  "activityShopCreated": "Opened the shop",
+  "activityShopDeleted": "Closed the shop",
+  "activityShopModerated": "A moderator ruled on the shop",
+  "activityCommentApproved": "A comment was approved",
+  "activityCommentRejected": "A comment was held back",
+  "activityFreshnessCreated": "Reported freshness",
+  "activityFreshnessReviewed": "Freshness report re-scored",
+  "activityFreshnessModerated": "A moderator ruled on a freshness report",
+  "activityCertificationReviewed": "A certification was reviewed",
+  "activityCheckModerated": "A moderator ruled on a check",
+  "activityAccountDeleted": "Deleted the account",
   "accountActivityHistory": "Activity history",
   "sellerSpecsTitle": "Product specifications",
   "sellerSpecsHint": "What buyers ask most: origin, weight, how to store it.",

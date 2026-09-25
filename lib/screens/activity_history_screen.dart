@@ -128,6 +128,7 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
           verification: state.checked[event.eventId],
           busy: busy,
           signed: event.signed,
+          icon: ActivityCopy.icon(event),
           child: _ActivityCard(
             event: event,
             verification: state.checked[event.eventId],
@@ -178,7 +179,6 @@ class _ActivityHistoryScreenState extends State<ActivityHistoryScreen> {
       );
     }
   }
-
 }
 
 /// The spine from History of Everything: a continuous line down the left
@@ -192,6 +192,11 @@ class _TimelineRow extends StatelessWidget {
   final bool signed;
   final bool busy;
   final ActivityVerification? verification;
+
+  /// What happened, drawn inside the node. The dot already carried the
+  /// verification state as a colour; the glyph carries the action, so an edit
+  /// and a deletion no longer look identical while scrolling.
+  final IconData icon;
   final Widget child;
 
   const _TimelineRow({
@@ -200,6 +205,7 @@ class _TimelineRow extends StatelessWidget {
     required this.signed,
     required this.busy,
     required this.verification,
+    required this.icon,
     required this.child,
   });
 
@@ -219,17 +225,31 @@ class _TimelineRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            width: 20,
+            width: 26,
             child: Column(
               children: [
-                Expanded(child: Container(width: 2, color: isFirst ? Colors.transparent : line)),
-                Container(
-                  width: 10,
-                  height: 10,
-                  margin: const EdgeInsets.symmetric(vertical: 4),
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: _dotColor(palette)),
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: isFirst ? Colors.transparent : line,
+                  ),
                 ),
-                Expanded(child: Container(width: 2, color: isLast ? Colors.transparent : line)),
+                Container(
+                  width: 26,
+                  height: 26,
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: _dotColor(palette),
+                  ),
+                  child: Icon(icon, size: 14, color: Colors.white),
+                ),
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    color: isLast ? Colors.transparent : line,
+                  ),
+                ),
               ],
             ),
           ),
@@ -307,7 +327,9 @@ class _ActivityCard extends StatelessWidget {
                 _VerifyBadge(
                   result: verification,
                   busy: busy,
-                  onTap: verification == null ? onVerify : () => _openDetail(context),
+                  onTap: verification == null
+                      ? onVerify
+                      : () => _openDetail(context),
                 ),
               ],
             ),
@@ -358,7 +380,9 @@ class _ShaChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: palette.mutedSurface,
-          border: Border.all(color: verified ? palette.greenInk : palette.border),
+          border: Border.all(
+            color: verified ? palette.greenInk : palette.border,
+          ),
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -430,7 +454,10 @@ class _VerifyBadge extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(20),
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -438,7 +465,11 @@ class _VerifyBadge extends StatelessWidget {
             const SizedBox(width: 6),
             Text(
               label,
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: ink),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: ink,
+              ),
             ),
           ],
         ),
@@ -504,15 +535,31 @@ class _ActivityDetailSheet extends StatelessWidget {
                 child: Text(l10n.activityVerifyAction),
               )
             else ...[
-              _check(context, l10n.activityDetailContentMatch, verification!.contentHashValid),
-              _check(context, l10n.activityDetailSignatureMatch, verification!.signatureValid),
-              _check(context, l10n.activityDetailChainMatch, verification!.chainLinkValid),
+              _check(
+                context,
+                l10n.activityDetailContentMatch,
+                verification!.contentHashValid,
+              ),
+              _check(
+                context,
+                l10n.activityDetailSignatureMatch,
+                verification!.signatureValid,
+              ),
+              _check(
+                context,
+                l10n.activityDetailChainMatch,
+                verification!.chainLinkValid,
+              ),
               const SizedBox(height: 8),
               Text(
-                verification!.verified ? l10n.activityVerifiedOk : l10n.activityVerifiedBroken,
+                verification!.verified
+                    ? l10n.activityVerifiedOk
+                    : l10n.activityVerifiedBroken,
                 style: TextStyle(
                   fontSize: 12,
-                  color: verification!.verified ? palette.greenInk : palette.warnInk,
+                  color: verification!.verified
+                      ? palette.greenInk
+                      : palette.warnInk,
                 ),
               ),
             ],
@@ -534,7 +581,10 @@ class _ActivityDetailSheet extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: TextStyle(fontSize: 12, color: palette.textSecondary)),
+            Text(
+              label,
+              style: TextStyle(fontSize: 12, color: palette.textSecondary),
+            ),
             const SizedBox(height: 2),
             Text(
               value,

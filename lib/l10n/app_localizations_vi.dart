@@ -2611,6 +2611,52 @@ class AppLocalizationsVi extends AppLocalizations {
   String get activityAccountCreated => 'Tạo tài khoản';
 
   @override
+  String get activityProductCreated => 'Thêm sản phẩm';
+
+  @override
+  String get activityProductUpdated => 'Sửa sản phẩm';
+
+  @override
+  String get activityProductDeleted => 'Xoá sản phẩm';
+
+  @override
+  String get activityProductModerated => 'Quản trị viên xử lý sản phẩm';
+
+  @override
+  String get activityShopCreated => 'Mở cửa hàng';
+
+  @override
+  String get activityShopDeleted => 'Đóng cửa hàng';
+
+  @override
+  String get activityShopModerated => 'Quản trị viên xử lý cửa hàng';
+
+  @override
+  String get activityCommentApproved => 'Bình luận được duyệt';
+
+  @override
+  String get activityCommentRejected => 'Bình luận bị giữ lại';
+
+  @override
+  String get activityFreshnessCreated => 'Báo cáo độ tươi';
+
+  @override
+  String get activityFreshnessReviewed => 'Báo cáo độ tươi được chấm lại';
+
+  @override
+  String get activityFreshnessModerated =>
+      'Quản trị viên xử lý báo cáo độ tươi';
+
+  @override
+  String get activityCertificationReviewed => 'Chứng nhận được xét duyệt';
+
+  @override
+  String get activityCheckModerated => 'Quản trị viên xử lý lượt kiểm tra';
+
+  @override
+  String get activityAccountDeleted => 'Xoá tài khoản';
+
+  @override
   String get accountActivityHistory => 'Lịch sử hoạt động';
 
   @override
