@@ -919,7 +919,9 @@
   "freshnessModeDevice": "Let the AI on this phone score it",
   "freshnessModeDeviceHint": "The model runs here, then the server checks its answer against its own pass before anchoring.",
   "freshnessModeDeviceRunning": "Scoring on this phone...",
-  "freshnessModeDeviceUnavailable": "The on-device model could not run on this build, so nothing was scored here. Score it yourself and the server will still re-check it.",
+  "freshnessModeDeviceUnavailable": "The model on this phone could not run, so nothing was scored here. Score it yourself and the server will still re-check it.",
+  "freshnessModeDeviceNotFood": "The model does not see produce or meat in this photo, so it did not score it. Take it again, or score it yourself.",
+  "freshnessModeDeviceTooFar": "The produce fills too little of the frame for the model to judge. Move closer and take it again, or score it yourself.",
   "freshnessReportDeviceScored": "Scored on this phone. The server re-checks it before anchoring; you can still change the number.",
   "freshnessReportDeviceConfidence": "Model confidence {percent}%",
   "@freshnessReportDeviceConfidence": {

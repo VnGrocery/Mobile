@@ -2,7 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import 'package:vngrocery/core/services/food_ai_service.dart';
+import 'package:vngrocery/core/services/freshness_model.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/theme/app_colors.dart';
 import 'package:vngrocery/theme/app_palette.dart';
@@ -29,33 +29,29 @@ class DeviceFreshnessScore {
 
   /// Turns a model verdict into a starting point for the report.
   ///
-  /// The model answers in three classes and the report is a 0-10 scale, so the
-  /// number here is the middle of the band the class describes, not a
-  /// measurement. It is a starting point the reporter can still move, and the
-  /// model's own confidence rides along so the server can weigh it.
-  static DeviceFreshnessScore? fromResult(FoodAiResult result) {
-    return switch (result.freshness) {
-      'FRESH' => DeviceFreshnessScore(
-        score: 8.5,
-        category: 'fresh',
-        confidence: result.freshnessConfidence ?? 0,
-      ),
-      // Nothing in the report vocabulary means "half fresh"; wilted is the
-      // closest of the four a buyer can pick.
-      'HALF-FRESH' => DeviceFreshnessScore(
-        score: 5,
-        category: 'wilted',
-        confidence: result.freshnessConfidence ?? 0,
-      ),
-      'SPOILED' => DeviceFreshnessScore(
-        score: 2,
-        category: 'spoiled',
-        confidence: result.freshnessConfidence ?? 0,
-      ),
-      // A class this build does not know is not turned into a number. An
-      // invented score is worse than asking the person to look at the produce.
-      _ => null,
-    };
+  /// The model scores on the same 0-10 scale the report uses, so the number
+  /// carries over as it is rather than being widened to the middle of a class
+  /// band. It is still a starting point the reporter can move, and the model's
+  /// confidence rides along so the server can weigh it.
+  ///
+  /// Null when the model declined to score the photo - it saw no food, or the
+  /// produce filled too little of the frame for the number to mean anything
+  /// (see [FreshnessResult.tooFar]). An invented score is worse than asking
+  /// the person to look at the produce.
+  static DeviceFreshnessScore? fromResult(FreshnessResult result) {
+    if (!result.isFood || result.tooFar) return null;
+    return DeviceFreshnessScore(
+      score: result.score,
+      // The model has two classes and the report has four, so it can only
+      // reach three of the chips; "bruised" stays something only a person
+      // picks, because the model cannot tell a bruise from rot.
+      category: switch (result.score) {
+        >= 7 => 'fresh',
+        >= 4 => 'wilted',
+        _ => 'spoiled',
+      },
+      confidence: result.confidence,
+    );
   }
 }
 
@@ -96,22 +92,29 @@ class _FreshnessModeSheetState extends State<FreshnessModeSheet> {
       _running = true;
       _failure = '';
     });
-    DeviceFreshnessScore? verdict;
+    FreshnessResult? result;
     try {
-      verdict = DeviceFreshnessScore.fromResult(
-        await FoodAiService.instance.predict(widget.photo),
-      );
+      final model = await FreshnessModel.load();
+      result = await model.score(widget.photo);
     } catch (_) {
-      // The weights this build ships are graph-only shells, so this is the
-      // ordinary path on most devices rather than an exceptional one. Say so
-      // and let the person score it by hand; the server still re-checks it.
-      verdict = null;
+      // A missing asset or an unsupported runtime. Either way the person can
+      // still score it by hand, and the server re-checks it regardless.
+      result = null;
     }
     if (!mounted) return;
+    final verdict = result == null
+        ? null
+        : DeviceFreshnessScore.fromResult(result);
     if (verdict == null) {
       setState(() {
         _running = false;
-        _failure = l10n.freshnessModeDeviceUnavailable;
+        // Why it declined is worth saying: "move closer" is something the
+        // person can act on, unlike a generic failure.
+        _failure = switch (result) {
+          null => l10n.freshnessModeDeviceUnavailable,
+          final found when !found.isFood => l10n.freshnessModeDeviceNotFood,
+          _ => l10n.freshnessModeDeviceTooFar,
+        };
       });
       return;
     }

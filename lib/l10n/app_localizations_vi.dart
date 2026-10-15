@@ -1605,7 +1605,15 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get freshnessModeDeviceUnavailable =>
-      'Mô hình trên máy không chạy được ở bản dựng này nên chưa có điểm nào. Bạn tự chấm, máy chủ vẫn sẽ kiểm tra lại.';
+      'Mô hình trên máy không chạy được nên chưa có điểm nào. Bạn tự chấm, máy chủ vẫn sẽ kiểm tra lại.';
+
+  @override
+  String get freshnessModeDeviceNotFood =>
+      'Mô hình không thấy rau củ quả hay thịt trong ảnh này nên không chấm. Bạn chụp lại, hoặc tự chấm cũng được.';
+
+  @override
+  String get freshnessModeDeviceTooFar =>
+      'Hàng chiếm quá ít khung hình nên mô hình không đủ căn cứ để chấm. Bạn lại gần chụp lại, hoặc tự chấm.';
 
   @override
   String get freshnessReportDeviceScored =>

@@ -1614,7 +1614,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get freshnessModeDeviceUnavailable =>
-      'The on-device model could not run on this build, so nothing was scored here. Score it yourself and the server will still re-check it.';
+      'The model on this phone could not run, so nothing was scored here. Score it yourself and the server will still re-check it.';
+
+  @override
+  String get freshnessModeDeviceNotFood =>
+      'The model does not see produce or meat in this photo, so it did not score it. Take it again, or score it yourself.';
+
+  @override
+  String get freshnessModeDeviceTooFar =>
+      'The produce fills too little of the frame for the model to judge. Move closer and take it again, or score it yourself.';
 
   @override
   String get freshnessReportDeviceScored =>

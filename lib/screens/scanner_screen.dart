@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:vngrocery/core/network/api_exception.dart';
 import 'package:vngrocery/core/services/camera_devices.dart';
-import 'package:vngrocery/core/services/food_ai_service.dart';
+import 'package:vngrocery/core/services/freshness_model.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/data/repositories.dart';
 import 'package:vngrocery/features/buyer_check/buyer_check_presenter.dart';
@@ -47,7 +47,7 @@ class ScannerScreen extends StatefulWidget {
 
 class _ScannerScreenState extends State<ScannerScreen> {
   CameraController? _camera;
-  FoodAiResult? _result;
+  FreshnessResult? _result;
   bool _verifying = false;
   String? _cameraError;
   bool _noCamera = false;
@@ -241,7 +241,8 @@ class _ScannerScreenState extends State<ScannerScreen> {
     required bool announceFailure,
   }) async {
     try {
-      final result = await FoodAiService.instance.predict(bytes);
+      final model = await FreshnessModel.load();
+      final result = await model.score(bytes);
       if (mounted) setState(() => _result = result);
     } catch (_) {
       // The model is a convenience, not the record. Naming the exception would
@@ -250,6 +251,20 @@ class _ScannerScreenState extends State<ScannerScreen> {
         _showMessage(AppLocalizations.of(context).scannerLocalAiFailed);
       }
     }
+  }
+
+  /// What the on-device pass has to say, in the buyer's own terms.
+  ///
+  /// No number when the model declined to give one: a score it reached by
+  /// guessing reads exactly like one it measured.
+  String _resultText(AppLocalizations l10n, FreshnessResult result) {
+    if (!result.isFood) return l10n.freshnessModeDeviceNotFood;
+    if (result.tooFar) return l10n.freshnessModeDeviceTooFar;
+    final label = result.freshness == 'FRESH'
+        ? l10n.freshnessCategoryFresh
+        : l10n.freshnessCategorySpoiled;
+    return '$label · ${result.score.toStringAsFixed(1)}/10\n'
+        '${l10n.scannerConfidenceValue((result.confidence * 100).toStringAsFixed(1))}';
   }
 
   void _showMessage(String message) {
@@ -400,7 +415,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
               ],
             ),
           ),
-          if (_result != null)
+          if (_result case final result?)
             Positioned(
               left: 24,
               right: 24,
@@ -409,8 +424,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: Text(
-                    '${_result!.category} · ${_result!.freshness}\n'
-                    '${l10n.scannerConfidenceValue((_result!.freshnessConfidence! * 100).toStringAsFixed(1))}',
+                    _resultText(l10n, result),
                     textAlign: TextAlign.center,
                   ),
                 ),
