@@ -31,6 +31,17 @@ class CartSummaryBar extends StatelessWidget {
             value: state.grandTotal,
             strong: true,
           ),
+          const SizedBox(height: 6),
+          Text(
+            Localizations.localeOf(context).languageCode == 'en'
+                ? 'Estimated shopping list total across stalls — visit stalls directly to inspect freshness and pay in person.'
+                : 'Ước tính chi phí đi chợ theo từng sạp — ghé trực tiếp sạp để xem hàng tươi và thanh toán tại chỗ.',
+            style: TextStyle(
+              fontSize: 11,
+              height: 1.35,
+              color: context.palette.textSecondary,
+            ),
+          ),
         ],
       ),
     );

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:vngrocery/core/network/api_exception.dart';
 import 'package:vngrocery/core/ui/app_feedback.dart';
 import 'package:vngrocery/features/engagement/controllers/engagement_cubit.dart';
-import 'package:vngrocery/features/engagement/widgets/chain_anchor_badge.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
+import 'package:vngrocery/routes/app_routes.dart';
 import 'package:vngrocery/theme/app_palette.dart';
 
 /// Follow, with the follower count and where that count sits on chain.
@@ -52,21 +53,13 @@ class FollowShopButton extends StatelessWidget {
                 ),
               const SizedBox(width: 12),
               if (data != null)
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      l10n.engagementFollowers(data.follows),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                        color: palette.textSecondary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    ChainAnchorBadge(engagement: data),
-                  ],
+                Text(
+                  l10n.engagementFollowers(data.follows),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: palette.textSecondary,
+                  ),
                 )
               else if (state.failed)
                 Text(
@@ -84,6 +77,25 @@ class FollowShopButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     try {
       await context.read<EngagementCubit>().toggle('follow');
+    } on ApiException catch (error) {
+      if (!context.mounted) return;
+      if (error.statusCode == 401) {
+        final isEn = Localizations.localeOf(context).languageCode == 'en';
+        AppFeedback.showSnackBar(
+          context,
+          isEn
+              ? 'Please sign in to follow this stall.'
+              : 'Vui lòng đăng nhập để theo dõi sạp hàng này.',
+          icon: Icons.login,
+        );
+        Navigator.pushNamed(context, Routes.auth);
+        return;
+      }
+      AppFeedback.showSnackBar(
+        context,
+        l10n.engagementActionFailed,
+        icon: Icons.error_outline,
+      );
     } catch (_) {
       if (!context.mounted) return;
       AppFeedback.showSnackBar(

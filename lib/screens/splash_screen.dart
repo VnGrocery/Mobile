@@ -29,8 +29,9 @@ class _SplashScreenState extends State<SplashScreen> {
   /// The session is restored before runApp, so a returning user goes straight
   /// in. The intro is only for someone who has never opened the app.
   String _destination() {
-    if (SessionManager.instance.isLoggedIn) return Routes.main;
-    if (HiveStorageService.onboardingSeen) return Routes.auth;
+    if (SessionManager.instance.isLoggedIn || HiveStorageService.onboardingSeen) {
+      return Routes.main;
+    }
     return Routes.onboarding;
   }
 

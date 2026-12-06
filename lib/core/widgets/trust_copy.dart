@@ -20,6 +20,10 @@ class TrustCopy {
         return l10n.trustGradeWatch;
       case TrustGrade.risk:
         return l10n.trustGradeRisk;
+      case TrustGrade.newShop:
+        return Localizations.localeOf(context).languageCode == 'en'
+            ? 'New stall'
+            : 'Sạp mới mở';
     }
   }
 

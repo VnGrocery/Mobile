@@ -8,6 +8,7 @@ import 'package:vngrocery/core/services/camera_devices.dart';
 import 'package:vngrocery/core/services/freshness_model.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/data/repositories.dart';
+import 'package:vngrocery/data/session.dart';
 import 'package:vngrocery/features/buyer_check/buyer_check_presenter.dart';
 import 'package:vngrocery/features/scanner/widgets/scanner_components.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
@@ -128,15 +129,66 @@ class _ScannerScreenState extends State<ScannerScreen> {
         MaterialPageRoute(builder: (_) => const QrScanScreen()),
       );
       if (token == null || !mounted) return;
-      // A printed crate label carries only the lot code, so there is nothing to
-      // check a photo against. It answers a different question - what did the
-      // seller pledge for this lot - so it opens the record instead.
       if (token.isLotCode) {
-        await _openLot(token.bundleId);
+        await _attachLotCode(token);
         return;
       }
       setState(() => _bundle = token);
     });
+  }
+
+  /// Resolves a printed crate label (`LO-...`) and attaches it to the scanner
+  /// so the shopper can immediately photograph the produce to verify freshness
+  /// (and unlock commenting), or tap to open the lot log directly.
+  Future<void> _attachLotCode(BundleToken token) async {
+    final remote = AppRepositories.instance.pledges.remote;
+    final l10n = AppLocalizations.of(context);
+    if (remote == null) {
+      _showMessage(l10n.lotLookupFailed);
+      return;
+    }
+    Map<String, Object?> pledge;
+    setState(() => _verifying = true);
+    try {
+      pledge = await remote.bundleByLotCode(token.bundleId);
+    } catch (error) {
+      if (!mounted) return;
+      _showMessage(
+        error is ApiException && error.statusCode == 404
+            ? l10n.lotNotFound
+            : l10n.lotLookupFailed,
+      );
+      return;
+    } finally {
+      if (mounted) setState(() => _verifying = false);
+    }
+
+    final pledgeId = pledge['pledgeId']?.toString() ?? '';
+    final productId = pledge['productId']?.toString() ?? '';
+    final shopId = pledge['shopId']?.toString() ?? '';
+    if (!mounted) return;
+    if (productId.isEmpty || shopId.isEmpty) {
+      _showMessage(l10n.lotLookupFailed);
+      return;
+    }
+    // Attach resolved lot metadata so the buyer can snap a photo right away
+    // using the static lot code (bundleToken sent as empty string).
+    setState(() {
+      _bundle = BundleToken(
+        raw: '',
+        pledgeId: pledgeId,
+        bundleId: token.bundleId,
+        shopId: shopId,
+        productId: productId,
+        expiresAt: null,
+      );
+    });
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    _showMessage(
+      isEn
+          ? 'Lot ${token.bundleId} loaded. Take a photo to check freshness!'
+          : 'Đã nhận lô ${token.bundleId}. Chụp ảnh sản phẩm để kiểm tra độ tươi!',
+    );
   }
 
   Future<void> _openLot(String lotCode) async {
@@ -190,18 +242,40 @@ class _ScannerScreenState extends State<ScannerScreen> {
     );
   }
 
-  /// Takes the photo and sends it to be checked against the scanned code.
-  ///
-  /// The on-device model runs too, but only as a courtesy: it used to run
-  /// first, and because it throws when a model is missing it took the server
-  /// check down with it, burning the single-use token for nothing.
+  /// Takes the photo, scores it on-device using ONNX (zero server AI), and
+  /// sends the verified mobile score to the server to compare against the
+  /// scanned pledge.
   Future<void> _captureAndCheck() async {
+    if (_bundle != null && !SessionManager.instance.isLoggedIn) {
+      final isEn = Localizations.localeOf(context).languageCode == 'en';
+      _showMessage(
+        isEn
+            ? 'Sign in to submit a stall check against this lot.'
+            : 'Vui lòng đăng nhập để gửi kiểm tra đối chiếu lô hàng này.',
+      );
+      await _pushWithCameraClosed(
+        () => Navigator.pushNamed(context, Routes.auth),
+      );
+      return;
+    }
     final bytes = await _capture();
     if (bytes == null) return;
     setState(() => _verifying = true);
     try {
-      await _sendBuyerCheck(bytes);
-      await _predictLocally(bytes, announceFailure: false);
+      final result = await _predictLocally(bytes, announceFailure: true);
+      if (result == null || !mounted) return;
+      final l10n = AppLocalizations.of(context);
+      if (!result.isFood) {
+        _showMessage(l10n.freshnessModeDeviceNotFood);
+        return;
+      }
+      if (result.tooFar) {
+        _showMessage(l10n.freshnessModeDeviceTooFar);
+        return;
+      }
+      if (_bundle != null) {
+        await _sendBuyerCheck(bytes, result);
+      }
     } finally {
       if (mounted) setState(() => _verifying = false);
     }
@@ -236,7 +310,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
     }
   }
 
-  Future<void> _predictLocally(
+  Future<FreshnessResult?> _predictLocally(
     Uint8List bytes, {
     required bool announceFailure,
   }) async {
@@ -244,12 +318,14 @@ class _ScannerScreenState extends State<ScannerScreen> {
       final model = await FreshnessModel.load();
       final result = await model.score(bytes);
       if (mounted) setState(() => _result = result);
+      return result;
     } catch (_) {
-      // The model is a convenience, not the record. Naming the exception would
-      // put a Dart stack trace in front of someone standing at a market stall.
+      // Naming the exception would put a Dart stack trace in front of someone
+      // standing at a market stall.
       if (mounted && announceFailure) {
         _showMessage(AppLocalizations.of(context).scannerLocalAiFailed);
       }
+      return null;
     }
   }
 
@@ -273,9 +349,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  /// Sends the captured photo to the server to be compared against the pledge
-  /// named by the scanned code. Skipped when nothing has been scanned yet.
-  Future<void> _sendBuyerCheck(Uint8List bytes) async {
+  /// Sends the captured photo and on-device ONNX score to the server to be
+  /// compared against the pledge named by the scanned code.
+  Future<void> _sendBuyerCheck(
+    Uint8List bytes,
+    FreshnessResult localResult,
+  ) async {
     final bundle = _bundle;
     final repositories = AppRepositories.instance;
     final remote = repositories.pledges.remote;
@@ -288,6 +367,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
         pledgeId: bundle.pledgeId,
         bundleId: bundle.bundleId,
         bundleToken: bundle.raw,
+        actualScore: localResult.score,
+        actualCategory:
+            localResult.freshness == 'FRESH' ? 'fresh' : 'spoiled',
+        actualConfidence: localResult.confidence,
+        scoreSource: 'onnx_mobile',
       );
       repositories.buyerChecks.setResult(
         BuyerCheckResult.fromJson(result),
@@ -400,6 +484,28 @@ class _ScannerScreenState extends State<ScannerScreen> {
                   tooltip: l10n.a11yCloseCamera,
                   icon: const Icon(Icons.close),
                 ),
+                if (_bundle != null && _bundle!.bundleId.isNotEmpty)
+                  ActionChip(
+                    avatar: const Icon(
+                      Icons.receipt_long_outlined,
+                      size: 16,
+                      color: Colors.white,
+                    ),
+                    label: Text(
+                      Localizations.localeOf(context).languageCode == 'en'
+                          ? 'View lot ${_bundle!.bundleId}'
+                          : 'Xem lô ${_bundle!.bundleId}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    backgroundColor: Colors.black54,
+                    side: const BorderSide(color: Colors.white38),
+                    onPressed: () =>
+                        _pushWithCameraClosed(() => _openLot(_bundle!.bundleId)),
+                  ),
                 IconButton(
                   onPressed: _camera?.value.isInitialized == true
                       ? () => _camera!.setFlashMode(

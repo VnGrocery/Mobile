@@ -12,7 +12,15 @@ class SessionCubit extends Cubit<SessionState> with CloseSafeEmit {
     : _session = session ?? SessionManager.instance,
       super(
         SessionState.fromSnapshot((session ?? SessionManager.instance).current),
-      );
+      ) {
+    _session.currentListenable.addListener(_emitCurrent);
+  }
+
+  @override
+  Future<void> close() {
+    _session.currentListenable.removeListener(_emitCurrent);
+    return super.close();
+  }
 
   void login({
     required String email,
@@ -50,6 +58,11 @@ class SessionCubit extends Cubit<SessionState> with CloseSafeEmit {
 
   Future<void> updateProfileRemote({required String displayName}) async {
     await _session.updateProfileRemote(displayName: displayName);
+    _emitCurrent();
+  }
+
+  Future<void> becomeSeller() async {
+    await _session.becomeSeller();
     _emitCurrent();
   }
 

@@ -117,8 +117,10 @@ class _ExploreTabState extends State<ExploreTab> {
                       ? null
                       : () => Navigator.pushNamed(
                           context,
-                          Routes.storeDetail,
-                          arguments: StoreDetailArgs(selectedShop.id),
+                          Routes.exploreMap,
+                          arguments: ExploreMapArgs(
+                            initialShopId: selectedShop.id,
+                          ),
                         ),
                 ),
                 Expanded(

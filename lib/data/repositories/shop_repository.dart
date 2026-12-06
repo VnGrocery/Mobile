@@ -104,6 +104,11 @@ class ShopRepository {
     required String name,
     required String description,
     required String address,
+    String phone = '',
+    String zalo = '',
+    String openHours = '',
+    double? latitude,
+    double? longitude,
     String changeReason = '',
     bool commentModeration = false,
   }) async {
@@ -124,9 +129,12 @@ class ShopRepository {
       name: name,
       description: description,
       address: address,
+      phone: phone,
+      zalo: zalo,
+      openHours: openHours,
       version: current?.version ?? 0,
-      latitude: current?.latitude ?? 0,
-      longitude: current?.longitude ?? 0,
+      latitude: latitude ?? current?.latitude ?? 0,
+      longitude: longitude ?? current?.longitude ?? 0,
     );
     _replace(item);
     return item;

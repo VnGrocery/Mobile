@@ -1,5 +1,7 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import 'package:vngrocery/core/utils/media_url.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/theme/app_colors.dart';
@@ -138,6 +140,19 @@ class _CertificationCard extends StatelessWidget {
           if (note.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(note, style: TextStyle(fontSize: 12, color: ink)),
+          ],
+          if (resolveMediaUrl(cert.documentUrl) case final docUrl?) ...[
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: CachedNetworkImage(
+                imageUrl: docUrl,
+                height: 140,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorWidget: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
           ],
         ],
       ),

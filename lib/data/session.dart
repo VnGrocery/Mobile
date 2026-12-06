@@ -254,23 +254,70 @@ class SessionManager {
     logout();
   }
 
-  Future<String?> refreshAccessToken() async {
+  Future<String?>? _refreshing;
+
+  Future<String?> refreshAccessToken() {
+    return _refreshing ??= _performRefresh().whenComplete(() {
+      _refreshing = null;
+    });
+  }
+
+  Future<String?> _performRefresh() async {
     final api = _authApi;
-    if (api == null || current.refreshToken.isEmpty) return null;
+    if (api == null || current.refreshToken.isEmpty) {
+      logout();
+      return null;
+    }
     try {
       final refreshed = await api.refresh(current.refreshToken);
-      if (refreshed.accessToken.isEmpty) return null;
+      if (refreshed.accessToken.isEmpty) {
+        logout();
+        return null;
+      }
+      final nextRole = refreshed.role.trim().isEmpty
+          ? current.role
+          : refreshed.role.trim();
+      final nextName = refreshed.displayName.trim().isEmpty
+          ? current.displayName
+          : refreshed.displayName.trim();
       _current.value = current.copyWith(
         token: refreshed.accessToken,
         refreshToken: refreshed.refreshToken.isEmpty
             ? current.refreshToken
             : refreshed.refreshToken,
+        role: nextRole,
+        displayName: nextName,
+        version: refreshed.version > 0 ? refreshed.version : current.version,
       );
       await _persist();
       return refreshed.accessToken;
     } catch (_) {
+      // Clear expired credentials instead of leaving the app in a silent 401
+      // loop on every screen.
+      logout();
       return null;
     }
+  }
+
+  Future<void> becomeSeller() async {
+    final api = _authApi;
+    if (api == null) return;
+    final auth = await api.becomeSeller();
+    final nextRole = auth.role.trim().isEmpty ? 'seller' : auth.role.trim();
+    final nextName = auth.displayName.trim().isEmpty
+        ? current.displayName
+        : auth.displayName.trim();
+    _current.value = current.copyWith(
+      token: auth.accessToken.isEmpty ? current.token : auth.accessToken,
+      refreshToken: auth.refreshToken.isEmpty
+          ? current.refreshToken
+          : auth.refreshToken,
+      role: nextRole,
+      displayName: nextName,
+      version: auth.version > 0 ? auth.version : current.version,
+      sellerMode: true,
+    );
+    await _persist();
   }
 
   void updateProfile({required String displayName, required String email}) {

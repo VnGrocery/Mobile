@@ -509,25 +509,25 @@ abstract class AppLocalizations {
   /// No description provided for @cartTitle.
   ///
   /// In en, this message translates to:
-  /// **'Checkout cart'**
+  /// **'Shopping list'**
   String get cartTitle;
 
   /// No description provided for @cartClearTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Clear cart'**
+  /// **'Clear list'**
   String get cartClearTooltip;
 
   /// No description provided for @cartEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Your cart is empty.\nAdd products to estimate totals and check vouchers.'**
+  /// **'Your shopping list is empty.\nAdd items by stall to estimate your market trip and check vouchers.'**
   String get cartEmptyBody;
 
   /// No description provided for @cartExpiryNotice.
   ///
   /// In en, this message translates to:
-  /// **'Items in the cart are kept for 24 hours for pricing and voucher checks.'**
+  /// **'Items in your shopping list are kept for 24 hours to estimate stall costs and check offers.'**
   String get cartExpiryNotice;
 
   /// No description provided for @cartGrandSubtotal.
@@ -599,7 +599,7 @@ abstract class AppLocalizations {
   /// No description provided for @cartBadgeTooltip.
   ///
   /// In en, this message translates to:
-  /// **'Cart'**
+  /// **'Shopping list'**
   String get cartBadgeTooltip;
 
   /// No description provided for @buyerCheckResultTitle.
@@ -839,7 +839,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountSellerNotApproved.
   ///
   /// In en, this message translates to:
-  /// **'Want to open a shop? Ask an administrator to approve this account as a seller.'**
+  /// **'Want to open a stall? Enable seller mode below to create your shop and publish transparent prices.'**
   String get accountSellerNotApproved;
 
   /// No description provided for @accountSellerManagement.
@@ -1607,7 +1607,7 @@ abstract class AppLocalizations {
   /// No description provided for @scannerLocalAiFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not analyse on this device. You can still scan a code and send a photo to be checked.'**
+  /// **'Could not run the on-device AI model. Please retake a clearer photo or restart the app.'**
   String get scannerLocalAiFailed;
 
   /// No description provided for @scannerCaptureFailed.
@@ -1639,6 +1639,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dark mode'**
   String get accountDarkMode;
+
+  /// Label for the language selection setting.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get accountLanguage;
+
+  /// Vietnamese language name.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiếng Việt'**
+  String get languageVietnamese;
+
+  /// English language name.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// Tooltip or header for language picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Select language'**
+  String get languageSelect;
+
+  /// Confirmation when language changes.
+  ///
+  /// In en, this message translates to:
+  /// **'Language changed to {language}'**
+  String languageChanged(Object language);
 
   /// No description provided for @accountEditProfile.
   ///
@@ -1949,7 +1979,7 @@ abstract class AppLocalizations {
   /// No description provided for @manualVoucherNotice.
   ///
   /// In en, this message translates to:
-  /// **'Manual vouchers are details you enter yourself for storage and use at checkout. This content has not been verified by the store, so you are responsible for usage conditions.'**
+  /// **'Manual vouchers are details you enter yourself to save and use directly at the stall. This content has not been verified by the store, so please confirm usage conditions at the counter.'**
   String get manualVoucherNotice;
 
   /// No description provided for @manualVoucherShopLabel.
@@ -2117,7 +2147,7 @@ abstract class AppLocalizations {
   /// No description provided for @productDetailAddToCart.
   ///
   /// In en, this message translates to:
-  /// **'Add to cart'**
+  /// **'Add to list'**
   String get productDetailAddToCart;
 
   /// No description provided for @productDetailCounterImage.
@@ -2393,7 +2423,7 @@ abstract class AppLocalizations {
   /// No description provided for @voucherManualUseWarning.
   ///
   /// In en, this message translates to:
-  /// **'This voucher information was entered manually and has not been verified by the store. Please re-check the conditions at checkout before using it.'**
+  /// **'This voucher information was entered manually and has not been verified by the store. Please re-check the conditions at the stall before using it.'**
   String get voucherManualUseWarning;
 
   /// No description provided for @voucherUsed.
@@ -2447,7 +2477,7 @@ abstract class AppLocalizations {
   /// No description provided for @voucherRuleMinSpend.
   ///
   /// In en, this message translates to:
-  /// **'Orders from {amount}'**
+  /// **'Spend from {amount}'**
   String voucherRuleMinSpend(Object amount);
 
   /// Trust badge label when the pledge hash matches the on-chain record.
@@ -2975,7 +3005,7 @@ abstract class AppLocalizations {
   /// No description provided for @freshnessModeManualHint.
   ///
   /// In en, this message translates to:
-  /// **'You set the number. The server queues the photo and an AI pass re-scores it before anything is anchored.'**
+  /// **'You set the number. Manual reports wait for admin review before being anchored on the blockchain.'**
   String get freshnessModeManualHint;
 
   /// No description provided for @freshnessModeDevice.
@@ -2987,7 +3017,7 @@ abstract class AppLocalizations {
   /// No description provided for @freshnessModeDeviceHint.
   ///
   /// In en, this message translates to:
-  /// **'The model runs here, then the server checks its answer against its own pass before anchoring.'**
+  /// **'The ONNX model runs directly on your phone with zero server AI; verified scores are anchored to the blockchain.'**
   String get freshnessModeDeviceHint;
 
   /// No description provided for @freshnessModeDeviceRunning.
@@ -2999,7 +3029,7 @@ abstract class AppLocalizations {
   /// No description provided for @freshnessModeDeviceUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'The model on this phone could not run, so nothing was scored here. Score it yourself and the server will still re-check it.'**
+  /// **'The on-device AI model could not run, so nothing was scored automatically. You can still score it yourself for review.'**
   String get freshnessModeDeviceUnavailable;
 
   /// No description provided for @freshnessModeDeviceNotFood.
@@ -3017,7 +3047,7 @@ abstract class AppLocalizations {
   /// No description provided for @freshnessReportDeviceScored.
   ///
   /// In en, this message translates to:
-  /// **'Scored on this phone. The server re-checks it before anchoring; you can still change the number.'**
+  /// **'Scored by the on-device ONNX model. You can still adjust the score before submitting and anchoring on chain.'**
   String get freshnessReportDeviceScored;
 
   /// No description provided for @freshnessReportDeviceConfidence.
@@ -3383,7 +3413,7 @@ abstract class AppLocalizations {
   /// App copy.
   ///
   /// In en, this message translates to:
-  /// **'Add to cart'**
+  /// **'Add to list'**
   String get homeAddToCart;
 
   /// App copy.
@@ -4109,13 +4139,13 @@ abstract class AppLocalizations {
   /// No description provided for @sellerOnboardingTitle2.
   ///
   /// In en, this message translates to:
-  /// **'List products, manage orders'**
+  /// **'List products & transparent prices'**
   String get sellerOnboardingTitle2;
 
   /// No description provided for @sellerOnboardingBody2.
   ///
   /// In en, this message translates to:
-  /// **'Add products, track orders, and chat with buyers right in the app.'**
+  /// **'Update unit prices, real counter photos, and printable crate QR labels so shoppers verify freshness.'**
   String get sellerOnboardingBody2;
 
   /// No description provided for @sellerOnboardingTitle3.
@@ -4193,7 +4223,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeOfferMinSpend.
   ///
   /// In en, this message translates to:
-  /// **'Orders from {value}'**
+  /// **'Spend from {value}'**
   String homeOfferMinSpend(String value);
 
   /// No description provided for @homeOfferExpiry.
@@ -4295,7 +4325,7 @@ abstract class AppLocalizations {
   /// Explains what an unscored check does and does not mean.
   ///
   /// In en, this message translates to:
-  /// **'Photo saved, not yet scored by AI. Does not count towards the shop\'s score.'**
+  /// **'Photo saved and awaiting review. Does not count towards the shop\'s score yet.'**
   String get myChecksPendingBody;
 
   /// Title of the screen showing one of the reader's own checks in full.
@@ -4325,7 +4355,7 @@ abstract class AppLocalizations {
   /// Reason code awaiting_ai_review.
   ///
   /// In en, this message translates to:
-  /// **'The server AI has not scored this photo yet'**
+  /// **'This check photo is awaiting review'**
   String get trustReasonAwaitingAiReview;
 
   /// Reason code category_mismatch.
@@ -4589,7 +4619,7 @@ abstract class AppLocalizations {
   /// No description provided for @voucherFieldMinSpend.
   ///
   /// In en, this message translates to:
-  /// **'Minimum order (đ)'**
+  /// **'Minimum spend (đ)'**
   String get voucherFieldMinSpend;
 
   /// No description provided for @voucherFieldQuantity.

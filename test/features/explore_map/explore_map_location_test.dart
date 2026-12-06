@@ -96,4 +96,16 @@ void main() {
     expect(cubit.state.center?.latitude, 10.8621);
     cubit.close();
   });
+
+  test('allRankedShops keeps far shops sorted nearest-first instead of hiding them', () async {
+    final cubit = ExploreMapCubit(location: const _FixedLocation(_origin))
+      ..load();
+
+    await cubit.locateReader();
+
+    final ranked = cubit.state.allRankedShops;
+    expect(ranked.map((e) => e.item.id).toList(), ['near', 'far']);
+    expect(ranked.first.distanceKm, lessThan(ranked.last.distanceKm!));
+    cubit.close();
+  });
 }

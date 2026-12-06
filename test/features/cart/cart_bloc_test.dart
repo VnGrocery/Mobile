@@ -242,6 +242,27 @@ void main() {
       expect(item.addedAt, isA<DateTime>());
     });
 
+    test('records error when checked voucher is invalid', () async {
+      final storage = _MemoryCartStorage();
+      final bloc = CartBloc(cartRepository: storage);
+
+      bloc.add(CartAddRequested(product: _product));
+      await bloc.stream.first;
+      bloc.add(const CartVoucherChecked(shopId: 's1', code: 'NO_SUCH_CODE'));
+
+      await expectLater(
+        bloc.stream,
+        emits(
+          predicate<CartState>(
+            (state) =>
+                (state.voucherErrorsByShop['s1'] ?? '').isNotEmpty &&
+                state.appliedVouchersByShop['s1'] == null,
+          ),
+        ),
+      );
+      await bloc.close();
+    });
+
     test('clears cart', () async {
       final storage = _MemoryCartStorage();
       final bloc = CartBloc(cartRepository: storage);

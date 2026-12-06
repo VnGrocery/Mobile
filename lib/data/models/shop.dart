@@ -8,6 +8,9 @@ class Shop {
   final double rating;
   final int reviewCount;
   final String description;
+  final String phone;
+  final String zalo;
+  final String openHours;
   final String? logoUrl;
   final double latitude;
   final double longitude;
@@ -34,6 +37,9 @@ class Shop {
     required this.rating,
     required this.reviewCount,
     required this.description,
+    this.phone = '',
+    this.zalo = '',
+    this.openHours = '',
     this.logoUrl,
     this.latitude = 0,
     this.longitude = 0,
@@ -64,6 +70,9 @@ class Shop {
               ?.toInt() ??
           0,
       description: json['description'] as String,
+      phone: json['phone']?.toString() ?? '',
+      zalo: json['zalo']?.toString() ?? '',
+      openHours: json['openHours']?.toString() ?? '',
       logoUrl: json['logoUrl'] as String?,
       latitude: (json['latitude'] as num?)?.toDouble() ?? 0,
       longitude: (json['longitude'] as num?)?.toDouble() ?? 0,
@@ -86,11 +95,15 @@ class Shop {
     'rating': rating,
     'reviewCount': reviewCount,
     'description': description,
+    if (phone.isNotEmpty) 'phone': phone,
+    if (zalo.isNotEmpty) 'zalo': zalo,
+    if (openHours.isNotEmpty) 'openHours': openHours,
     'logoUrl': logoUrl,
     'latitude': latitude,
     'longitude': longitude,
     'status': status,
     'version': version,
+    'commentModeration': commentModeration,
     if (createdAt != null) 'createdAt': createdAt!.toIso8601String(),
     if (trustSummary != null) 'trustSummary': trustSummary!.toJson(),
   };

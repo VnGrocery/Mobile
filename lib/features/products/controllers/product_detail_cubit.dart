@@ -12,17 +12,34 @@ class ProductDetailCubit extends Cubit<ProductDetailState> with CloseSafeEmit {
     : _repositories = repositories ?? AppRepositories.instance,
       super(const ProductDetailState());
 
-  Future<void> load(String productId) async {
+  Future<void> load(String productId, {String shopId = ''}) async {
     final cached = _repositories.products.byIdOrNull(productId);
-    if (cached != null) emit(ProductDetailState(product: cached));
-    if (cached == null) return;
+    if (cached != null) {
+      emit(ProductDetailState(product: cached, loading: false));
+    } else {
+      emit(const ProductDetailState(loading: true, loadFailed: false));
+    }
+    final resolvedShopId = shopId.trim().isNotEmpty
+        ? shopId.trim()
+        : (cached?.shopId ?? '');
+    if (resolvedShopId.isEmpty) {
+      if (cached == null) {
+        emit(const ProductDetailState(loading: false, loadFailed: true));
+      }
+      return;
+    }
     try {
       final fresh = await _repositories.products.fetch(
-        cached.shopId,
+        resolvedShopId,
         productId,
       );
-      emit(state.copyWith(product: fresh));
-    } catch (_) {}
+      emit(state.copyWith(product: fresh, loading: false, loadFailed: false));
+    } catch (_) {
+      if (state.product == null) {
+        emit(const ProductDetailState(loading: false, loadFailed: true));
+        return;
+      }
+    }
     if (isClosed) return;
     await Future.wait([loadShop(), loadHistory(), loadProof()]);
   }

@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:vngrocery/core/bloc/close_safe_emit.dart';
 
+import 'package:vngrocery/core/network/api_exception.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/data/repositories.dart';
 import 'package:vngrocery/features/cart/models/cart_item.dart';
@@ -102,6 +103,7 @@ class CartBloc extends Bloc<CartEvent, CartState> with CloseSafeEmit {
     CartVoucherApplied event,
     Emitter<CartState> emit,
   ) async {
+    final errors = {...state.voucherErrorsByShop}..remove(event.shopId);
     await _emitAndPersist(
       emit,
       state.copyWith(
@@ -109,6 +111,7 @@ class CartBloc extends Bloc<CartEvent, CartState> with CloseSafeEmit {
           ...state.appliedVouchersByShop,
           event.shopId: event.voucher,
         },
+        voucherErrorsByShop: errors,
       ),
     );
   }
@@ -117,14 +120,62 @@ class CartBloc extends Bloc<CartEvent, CartState> with CloseSafeEmit {
     CartVoucherChecked event,
     Emitter<CartState> emit,
   ) async {
-    final result = _appRepositories.vouchers.check(
-      code: event.code,
-      shopId: event.shopId,
-      orderValue: state.shopSubtotal(event.shopId),
-    );
-    final voucher = result.voucher;
-    if (!result.valid || voucher == null) return;
-    add(CartVoucherApplied(shopId: event.shopId, voucher: voucher));
+    final code = event.code.trim();
+    if (code.isEmpty) {
+      emit(
+        state.copyWith(
+          voucherErrorsByShop: {
+            ...state.voucherErrorsByShop,
+            event.shopId: 'Nhập mã ưu đãi trước khi kiểm tra.',
+          },
+        ),
+      );
+      return;
+    }
+
+    try {
+      final result = await _appRepositories.vouchers.checkRemote(
+        code: code,
+        shopId: event.shopId,
+        orderValue: state.shopSubtotal(event.shopId),
+      );
+      final voucher = result.voucher;
+      if (!result.valid || voucher == null) {
+        final message = result.message.trim().isNotEmpty
+            ? result.message.trim()
+            : 'Mã ưu đãi không hợp lệ hoặc chưa đủ điều kiện áp dụng.';
+        emit(
+          state.copyWith(
+            voucherErrorsByShop: {
+              ...state.voucherErrorsByShop,
+              event.shopId: message,
+            },
+          ),
+        );
+        return;
+      }
+      add(CartVoucherApplied(shopId: event.shopId, voucher: voucher));
+    } on ApiException catch (error) {
+      emit(
+        state.copyWith(
+          voucherErrorsByShop: {
+            ...state.voucherErrorsByShop,
+            event.shopId: error.message.isNotEmpty
+                ? error.message
+                : 'Không kiểm tra được mã ưu đãi.',
+          },
+        ),
+      );
+    } catch (_) {
+      emit(
+        state.copyWith(
+          voucherErrorsByShop: {
+            ...state.voucherErrorsByShop,
+            event.shopId: 'Không kết nối được máy chủ để kiểm tra mã ưu đãi.',
+          },
+        ),
+      );
+    }
   }
 
   Future<void> _onVoucherRemoved(
@@ -132,9 +183,13 @@ class CartBloc extends Bloc<CartEvent, CartState> with CloseSafeEmit {
     Emitter<CartState> emit,
   ) async {
     final vouchers = {...state.appliedVouchersByShop}..remove(event.shopId);
+    final errors = {...state.voucherErrorsByShop}..remove(event.shopId);
     await _emitAndPersist(
       emit,
-      state.copyWith(appliedVouchersByShop: vouchers),
+      state.copyWith(
+        appliedVouchersByShop: vouchers,
+        voucherErrorsByShop: errors,
+      ),
     );
   }
 

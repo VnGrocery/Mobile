@@ -1,7 +1,10 @@
 import 'package:vngrocery/features/home/category_presenter.dart';
 
 class SellerCreateProductState {
+  static const units = ['kg', '500g', 'bó', 'khay', 'con', 'túi', 'hộp'];
+
   final String category;
+  final String unit;
   final bool imageSelected;
   final bool saving;
   final bool saved;
@@ -11,6 +14,7 @@ class SellerCreateProductState {
 
   const SellerCreateProductState({
     required this.category,
+    this.unit = 'kg',
     this.imageSelected = false,
     this.saving = false,
     this.saved = false,
@@ -20,11 +24,13 @@ class SellerCreateProductState {
   factory SellerCreateProductState.initial() {
     return SellerCreateProductState(
       category: CategoryPresenter.selectable.first,
+      unit: 'kg',
     );
   }
 
   SellerCreateProductState copyWith({
     String? category,
+    String? unit,
     bool? imageSelected,
     bool? saving,
     bool? saved,
@@ -32,6 +38,7 @@ class SellerCreateProductState {
   }) {
     return SellerCreateProductState(
       category: category ?? this.category,
+      unit: unit ?? this.unit,
       imageSelected: imageSelected ?? this.imageSelected,
       saving: saving ?? this.saving,
       saved: saved ?? this.saved,

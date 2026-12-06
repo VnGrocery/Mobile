@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:vngrocery/core/utils/media_url.dart';
 import 'package:vngrocery/core/widgets/collapsible_list.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
@@ -263,6 +264,8 @@ class _DescBlockView extends StatelessWidget {
           ),
         );
       case DescBlock.image:
+        final resolvedUrl = resolveMediaUrl(block.imageUrl);
+        if (resolvedUrl == null) return const SizedBox.shrink();
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Column(
@@ -270,7 +273,7 @@ class _DescBlockView extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: Image.network(
-                  block.imageUrl,
+                  resolvedUrl,
                   width: double.infinity,
                   fit: BoxFit.cover,
                   // A broken illustration must not take the description down

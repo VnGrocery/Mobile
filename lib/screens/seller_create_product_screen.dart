@@ -48,11 +48,7 @@ class _SellerCreateProductScreenState extends State<SellerCreateProductScreen> {
   bool get _editing => widget.product != null;
 
   bool get _canSave {
-    if (_name.text.trim().isEmpty || _price.text.trim().isEmpty) return false;
-    // No unexplained edits to a signed record. Creating one needs no reason:
-    // there is nothing yet to explain a change to.
-    if (_editing && _changeReason.text.trim().length < 5) return false;
-    return true;
+    return _name.text.trim().isNotEmpty && _price.text.trim().isNotEmpty;
   }
 
   @override
@@ -134,7 +130,9 @@ class _SellerCreateProductScreenState extends State<SellerCreateProductScreen> {
                   description: _desc,
                   tags: _tags,
                   category: state.category,
+                  unit: state.unit,
                   onCategoryChanged: _createCubit.setCategory,
+                  onUnitChanged: _createCubit.setUnit,
                   onRequiredChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 24),

@@ -8,7 +8,8 @@ enum TrustGrade {
   excellent,
   good,
   watch,
-  risk;
+  risk,
+  newShop;
 
   static TrustGrade parse(Object? value) {
     switch (value?.toString()) {
@@ -18,6 +19,9 @@ enum TrustGrade {
         return TrustGrade.good;
       case 'watch':
         return TrustGrade.watch;
+      case 'new':
+      case 'newShop':
+        return TrustGrade.newShop;
       default:
         return TrustGrade.risk;
     }
@@ -47,10 +51,13 @@ class TrustSummary {
   final double consistencyScore;
   final double recencyScore;
   final double coverageScore;
+  final double commentScore;
 
   final int buyerCheckCount;
   final int trustedCheckCount;
   final int highRiskCheckCount;
+  final int pendingCheckCount;
+  final int commentCount;
 
   /// Machine-readable codes explaining the score, translated by the UI.
   final List<String> reasons;
@@ -68,16 +75,20 @@ class TrustSummary {
     this.consistencyScore = 0,
     this.recencyScore = 0,
     this.coverageScore = 0,
+    this.commentScore = 0,
     this.buyerCheckCount = 0,
     this.trustedCheckCount = 0,
     this.highRiskCheckCount = 0,
+    this.pendingCheckCount = 0,
+    this.commentCount = 0,
     this.reasons = const [],
   });
 
   /// True when the server has enough signal for the score to mean anything.
-  /// A brand new shop scores 0 with no pledges, which should read as "no data
+  /// A brand new shop scores 0 with no signals, which should read as "no data
   /// yet" rather than "untrustworthy".
-  bool get hasData => hasPledges || pledgeCount > 0 || buyerCheckCount > 0;
+  bool get hasData =>
+      hasPledges || pledgeCount > 0 || buyerCheckCount > 0 || commentCount > 0;
 
   /// The six sub-scores in the order the server documents them.
   List<TrustComponent> get components => [
@@ -106,9 +117,12 @@ class TrustSummary {
       consistencyScore: _num(json['consistencyScore']),
       recencyScore: _num(json['recencyScore']),
       coverageScore: _num(json['coverageScore']),
+      commentScore: _num(json['commentScore']),
       buyerCheckCount: _int(json['buyerCheckCount']),
       trustedCheckCount: _int(json['trustedCheckCount']),
       highRiskCheckCount: _int(json['highRiskCheckCount']),
+      pendingCheckCount: _int(json['pendingCheckCount']),
+      commentCount: _int(json['commentCount']),
       reasons: stringList(json['reasons']),
     );
   }
@@ -126,9 +140,12 @@ class TrustSummary {
     'consistencyScore': consistencyScore,
     'recencyScore': recencyScore,
     'coverageScore': coverageScore,
+    'commentScore': commentScore,
     'buyerCheckCount': buyerCheckCount,
     'trustedCheckCount': trustedCheckCount,
     'highRiskCheckCount': highRiskCheckCount,
+    'pendingCheckCount': pendingCheckCount,
+    'commentCount': commentCount,
     'reasons': reasons,
   };
 }

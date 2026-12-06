@@ -151,15 +151,30 @@ class _GridCard extends StatelessWidget {
                 style: TextStyle(fontSize: 11, color: palette.textSecondary),
               ),
               const SizedBox(height: 6),
-              Text(
-                formatVnd(product.price.round()),
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: formatVnd(product.price.round()),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.priceRed,
+                      ),
+                    ),
+                    TextSpan(
+                      text:
+                          '/${product.unit.trim().isEmpty ? 'kg' : product.unit.trim()}',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                        color: palette.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.priceRed,
-                ),
               ),
               // Why this card is where it is. A ranked list that never says
               // what it ranked on is indistinguishable from a random one - and

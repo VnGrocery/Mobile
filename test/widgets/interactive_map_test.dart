@@ -193,6 +193,31 @@ void main() {
       controller.dispose();
       await _teardown(tester);
     });
+
+    testWidgets('zoomBy and fitPoints adjust zoom and centre', (tester) async {
+      final controller = MapCameraController();
+      final reported = await _pump(tester, controller: controller);
+
+      controller.zoomBy(1, animate: false);
+      await tester.pump();
+      expect(reported.last.zoom, 14);
+      expect(controller.camera?.zoom, 14);
+
+      controller.zoomBy(-2, animate: false);
+      await tester.pump();
+      expect(reported.last.zoom, 12);
+
+      controller.fitPoints(
+        const [GeoPoint(10.7721, 106.6980), GeoPoint(10.8500, 106.7800)],
+        animate: false,
+      );
+      await tester.pump();
+      expect(reported.last.center.latitude, closeTo(10.81105, 0.001));
+      expect(reported.last.zoom, lessThan(13));
+
+      controller.dispose();
+      await _teardown(tester);
+    });
   });
 
   testWidgets('a preview ignores gestures so the page can scroll', (

@@ -68,7 +68,36 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
             return Scaffold(
               backgroundColor: context.palette.appBackground,
               appBar: AppBar(title: Text(l10n.storeDetailTitle)),
-              body: const Center(child: CircularProgressIndicator()),
+              body: state.loadFailed
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.storefront_outlined,
+                              size: 44,
+                              color: context.palette.textSecondary,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.homeLoadFailedTitle,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            FilledButton(
+                              onPressed: () => _storeCubit.load(widget.shopId),
+                              child: Text(l10n.homeRetryAction),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : const Center(child: CircularProgressIndicator()),
             );
           }
 

@@ -8,6 +8,7 @@ import 'package:vngrocery/features/cart/controllers/cart_event.dart';
 import 'package:vngrocery/features/cart/controllers/cart_state.dart';
 import 'package:vngrocery/features/cart/models/cart_item.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
+import 'package:vngrocery/routes/app_routes.dart';
 import 'package:vngrocery/theme/app_colors.dart';
 import 'package:vngrocery/theme/app_palette.dart';
 import 'cart_item_row.dart';
@@ -45,6 +46,7 @@ class _CartShopGroupCardState extends State<CartShopGroupCard> {
         widget.state.shopNameOrNull(widget.shopId) ??
         l10n.cartUnavailableShopName;
     final appliedVoucher = widget.state.appliedVouchersByShop[widget.shopId];
+    final voucherError = widget.state.voucherErrorsByShop[widget.shopId];
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -56,7 +58,7 @@ class _CartShopGroupCardState extends State<CartShopGroupCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _ShopHeader(shopName: shopName),
+          _ShopHeader(shopId: widget.shopId, shopName: shopName),
           const SizedBox(height: 12),
           for (final item in widget.items) ...[
             CartItemRow(item: item),
@@ -76,6 +78,17 @@ class _CartShopGroupCardState extends State<CartShopGroupCard> {
               context.read<CartBloc>().add(CartVoucherRemoved(widget.shopId));
             },
           ),
+          if (voucherError != null && voucherError.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              voucherError,
+              style: const TextStyle(
+                color: AppColors.priceRed,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           const SizedBox(height: 12),
           _ShopTotals(shopId: widget.shopId, state: widget.state),
         ],
@@ -85,22 +98,47 @@ class _CartShopGroupCardState extends State<CartShopGroupCard> {
 }
 
 class _ShopHeader extends StatelessWidget {
+  final String shopId;
   final String shopName;
 
-  const _ShopHeader({required this.shopName});
+  const _ShopHeader({required this.shopId, required this.shopName});
 
   @override
   Widget build(BuildContext context) {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
     return Row(
       children: [
         const Icon(Icons.storefront, color: AppColors.primaryGreen),
         const SizedBox(width: 8),
         Expanded(
-          child: Text(
-            shopName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+          child: InkWell(
+            onTap: () => Navigator.pushNamed(
+              context,
+              Routes.storeDetail,
+              arguments: StoreDetailArgs(shopId),
+            ),
+            child: Text(
+              shopName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+            ),
+          ),
+        ),
+        TextButton.icon(
+          style: TextButton.styleFrom(
+            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          ),
+          onPressed: () => Navigator.pushNamed(
+            context,
+            Routes.exploreMap,
+            arguments: ExploreMapArgs(initialShopId: shopId),
+          ),
+          icon: const Icon(Icons.directions_outlined, size: 16),
+          label: Text(
+            isEn ? 'Directions' : 'Chỉ đường',
+            style: const TextStyle(fontSize: 12),
           ),
         ),
       ],

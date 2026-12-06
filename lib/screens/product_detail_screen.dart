@@ -59,7 +59,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _productCubit = ProductDetailCubit()..load(widget.productId);
+    _productCubit = ProductDetailCubit()
+      ..load(widget.productId, shopId: widget.shopId);
     _engagementCubit = EngagementCubit(
       targetType: 'product',
       targetId: widget.productId,
@@ -93,6 +94,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       context,
       AppLocalizations.of(context).freshnessReportSent,
     );
+    await Future.wait([
+      _productCubit.load(product.id, shopId: product.shopId),
+      if (_commentsCubit != null) _commentsCubit!.load(),
+    ]);
   }
 
   @override
@@ -110,7 +115,39 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             return Scaffold(
               backgroundColor: context.palette.appBackground,
               appBar: AppBar(title: Text(l10n.productDetailTitle)),
-              body: const Center(child: CircularProgressIndicator()),
+              body: state.loadFailed
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.inventory_2_outlined,
+                              size: 44,
+                              color: context.palette.textSecondary,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              l10n.homeLoadFailedTitle,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            FilledButton(
+                              onPressed: () => _productCubit.load(
+                                widget.productId,
+                                shopId: widget.shopId,
+                              ),
+                              child: Text(l10n.homeRetryAction),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : const Center(child: CircularProgressIndicator()),
             );
           }
 
@@ -151,17 +188,71 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       // no record at all, on the screen built to show exactly
                       // that.
                       if (state.hasProof)
-                        TrustBadge(
-                          proof: state.proof!,
-                          // The certificate screen is otherwise unreachable for
-                          // buyers: pledge history is a seller-only route.
-                          onTap: () => Navigator.pushNamed(
-                            context,
-                            Routes.blockchainProof,
-                            arguments: BlockchainProofArgs(
-                              shopId: product.shopId,
-                              pledgeId: state.proof!.pledgeId,
-                            ),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: context.palette.card,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: context.palette.border),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TrustBadge(
+                                proof: state.proof!,
+                                onTap: () => Navigator.pushNamed(
+                                  context,
+                                  Routes.blockchainProof,
+                                  arguments: BlockchainProofArgs(
+                                    shopId: product.shopId,
+                                    pledgeId: state.proof!.pledgeId,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                TrustProofCopy.summary(context, state.proof!),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  height: 1.4,
+                                  color: context.palette.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: TextButton.icon(
+                                  style: TextButton.styleFrom(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 4,
+                                    ),
+                                    minimumSize: const Size(0, 36),
+                                  ),
+                                  onPressed: () => Navigator.pushNamed(
+                                    context,
+                                    Routes.blockchainProof,
+                                    arguments: BlockchainProofArgs(
+                                      shopId: product.shopId,
+                                      pledgeId: state.proof!.pledgeId,
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.verified_user_outlined,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    Localizations.localeOf(
+                                              context,
+                                            ).languageCode ==
+                                            'en'
+                                        ? 'View Blockchain Proof'
+                                        : 'Xem bằng chứng Blockchain',
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         )
                       else

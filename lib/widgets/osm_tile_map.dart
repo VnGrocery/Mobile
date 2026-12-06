@@ -28,6 +28,14 @@ class OsmTileProviderConfig {
     minZoom: 0,
     maxZoom: 19,
   );
+
+  /// Real satellite imagery via Esri World Imagery (note: tile order is z/y/x).
+  static const satellite = OsmTileProviderConfig(
+    tileUriBuilder: OsmTileMap.satelliteTileUriBuilder,
+    attribution: '© Esri · Maxar · Earthstar Geographics',
+    minZoom: 0,
+    maxZoom: 18,
+  );
 }
 
 /// Draws the map tiles covering a viewport.
@@ -62,6 +70,13 @@ class OsmTileMap extends StatelessWidget {
 
   static Uri defaultTileUriBuilder(int zoom, int x, int y) {
     return Uri.https('tile.openstreetmap.org', '/$zoom/$x/$y.png');
+  }
+
+  static Uri satelliteTileUriBuilder(int zoom, int x, int y) {
+    return Uri.https(
+      'server.arcgisonline.com',
+      '/ArcGIS/rest/services/World_Imagery/MapServer/tile/$zoom/$y/$x',
+    );
   }
 
   @override
@@ -115,16 +130,13 @@ class OsmTileMap extends StatelessWidget {
                 for (var dy = 0; dy < rows; dy++)
                   if (_tileY(firstY + dy, tileCount) case final tileY?)
                     Positioned(
+                      key: ValueKey(
+                        '${providerConfig.attribution}:$tileZoom:${firstX + dx}:$tileY',
+                      ),
                       left: (firstX + dx) * drawnTileSize - origin.dx,
                       top: (firstY + dy) * drawnTileSize - origin.dy,
                       width: drawnTileSize,
                       height: drawnTileSize,
-                      // CachedNetworkImage keeps tiles on disk, so panning
-                      // back over the same area — or reopening the map on the
-                      // next launch — reuses them instead of refetching. The
-                      // placeholder stays empty so the map-coloured fill below
-                      // shows through until a tile lands, and the fade-in keeps
-                      // the grid from flashing as hard-edged squares.
                       child: Semantics(
                         label: providerConfig.semanticLabel,
                         image: true,
@@ -134,8 +146,13 @@ class OsmTileMap extends StatelessWidget {
                             _wrapTileX(firstX + dx, tileCount),
                             tileY,
                           ).toString(),
+                          httpHeaders: const {
+                            'User-Agent':
+                                'VnGrocery/1.0 (https://vngrocery.local)',
+                          },
                           fit: BoxFit.cover,
-                          fadeInDuration: const Duration(milliseconds: 180),
+                          fadeInDuration: const Duration(milliseconds: 120),
+                          fadeOutDuration: Duration.zero,
                           placeholder: (_, __) => const SizedBox.shrink(),
                           errorWidget: (_, __, ___) => const _MapTileError(),
                         ),

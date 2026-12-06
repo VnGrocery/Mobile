@@ -7,6 +7,7 @@ import 'package:vngrocery/theme/app_colors.dart';
 import 'package:vngrocery/theme/app_palette.dart';
 import 'package:vngrocery/widgets/map_projection.dart';
 import 'package:vngrocery/widgets/interactive_map.dart';
+import 'package:vngrocery/widgets/osm_tile_map.dart';
 
 class ExploreMapPreview extends StatelessWidget {
   final List<Shop> shops;
@@ -69,10 +70,8 @@ class ExploreMapPreview extends StatelessWidget {
                         constraints.maxHeight,
                       );
                       return InteractiveMap(
-                        // A link to the full map, not a map itself: a drag here
-                        // should scroll the page it sits on, and a tap should
-                        // open the real thing.
                         interactive: false,
+                        providerConfig: OsmTileProviderConfig.openStreetMap,
                         initialCamera: MapCamera(
                           center: mapCenter,
                           zoom: _zoomFor(viewport),

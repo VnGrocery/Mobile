@@ -169,6 +169,9 @@ class RemoteDataSource {
     required String description,
     required String address,
     required int version,
+    String phone = '',
+    String zalo = '',
+    String openHours = '',
     double latitude = 0,
     double longitude = 0,
 
@@ -185,6 +188,9 @@ class RemoteDataSource {
       'name': name,
       'description': description,
       'address': address,
+      'phone': phone,
+      'zalo': zalo,
+      'openHours': openHours,
       'latitude': latitude,
       'longitude': longitude,
       'commentModeration': commentModeration,
@@ -240,6 +246,7 @@ class RemoteDataSource {
       'freshnessNote': product.freshnessNote,
       'freshnessScore': product.freshnessScore,
       'price': product.price,
+      if (product.unit.isNotEmpty) 'unit': product.unit,
       'currency': 'VND',
       'status': product.status.toLowerCase(),
     };
@@ -412,12 +419,6 @@ class RemoteDataSource {
     return pledgeProof(shopId, withProof.first.proofId);
   }
 
-  Future<Map<String, Object?>> score(Uint8List bytes) => client.multipart(
-    '/v1/seller/score',
-    bytes: bytes,
-    filename: 'freshness.png',
-  );
-
   /// Resolves the lot code on a printed label to the pledge behind it.
   ///
   /// Unauthenticated, like the endpoint: the point of printing a label is that
@@ -502,11 +503,12 @@ class RemoteDataSource {
     required String bundleId,
     required String bundleToken,
     // The server takes one of four values and rejects anything else with a
-    // 400. It was sent `unknown`, which is not one of them, so every check the
-    // app made was refused before it ever reached the scorer. `reference_only`
-    // is the honest one while the app does not read GPS: the photo was taken,
-    // the place it was taken cannot be vouched for.
+    // 400. `reference_only` is the honest one while the app does not read GPS.
     String locationStatus = 'reference_only',
+    double? actualScore,
+    String? actualCategory,
+    double? actualConfidence,
+    String scoreSource = 'onnx_mobile',
   }) => client.multipart(
     '/v1/buyer/check',
     bytes: bytes,
@@ -516,6 +518,13 @@ class RemoteDataSource {
       'bundleId': bundleId,
       'bundleToken': bundleToken,
       'locationStatus': locationStatus,
+      if (actualScore != null) 'actualScore': actualScore.toStringAsFixed(2),
+      if (actualCategory != null && actualCategory.isNotEmpty)
+        'actualCategory': actualCategory,
+      if (actualConfidence != null)
+        'actualConfidence': actualConfidence.toStringAsFixed(4),
+      if (actualScore != null && scoreSource.isNotEmpty)
+        'scoreSource': scoreSource,
     },
   );
 

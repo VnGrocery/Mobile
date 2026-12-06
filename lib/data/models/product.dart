@@ -1,3 +1,4 @@
+import 'package:vngrocery/core/utils/media_url.dart';
 import 'json_helpers.dart';
 
 /// One row of the product's specification table.
@@ -55,7 +56,7 @@ class DescBlock {
     'type': type,
     if (text.isNotEmpty) 'text': text,
     if (items.isNotEmpty) 'items': items,
-    if (imageUrl.isNotEmpty) 'cid': imageUrl,
+    if (imageUrl.isNotEmpty) 'cid': extractIpfsCid(imageUrl),
     if (caption.isNotEmpty) 'caption': caption,
   };
 }
@@ -135,7 +136,7 @@ class Certification {
     if (ocopStars > 0) 'ocopStars': ocopStars,
     if (issuedAt != null) 'issuedAt': issuedAt!.toUtc().toIso8601String(),
     if (expiresAt != null) 'expiresAt': expiresAt!.toUtc().toIso8601String(),
-    if (documentUrl.isNotEmpty) 'documentCid': documentUrl,
+    if (documentUrl.isNotEmpty) 'documentCid': extractIpfsCid(documentUrl),
   };
 }
 
@@ -162,7 +163,7 @@ class MediaRef {
   );
 
   Map<String, Object?> toJson() => {
-    'cid': url,
+    'cid': extractIpfsCid(url),
     if (contentType.isNotEmpty) 'contentType': contentType,
     if (title.isNotEmpty) 'title': title,
     if (durationSec > 0) 'durationSec': durationSec,
@@ -184,6 +185,7 @@ class Product {
   double freshnessScore;
   String freshnessNote;
   int price;
+  String unit;
   List<String> tags;
   String status;
   int version;
@@ -219,6 +221,7 @@ class Product {
     required this.freshnessScore,
     required this.freshnessNote,
     required this.price,
+    this.unit = '',
     required this.tags,
     required this.status,
     this.version = 1,
@@ -243,6 +246,7 @@ class Product {
     double? freshnessScore,
     String? freshnessNote,
     int? price,
+    String? unit,
     List<String>? tags,
     String? status,
     int? version,
@@ -262,6 +266,7 @@ class Product {
       freshnessScore: freshnessScore ?? this.freshnessScore,
       freshnessNote: freshnessNote ?? this.freshnessNote,
       price: price ?? this.price,
+      unit: unit ?? this.unit,
       tags: tags ?? this.tags,
       status: status ?? this.status,
       version: version ?? this.version,
@@ -288,6 +293,7 @@ class Product {
       freshnessScore: (json['freshnessScore'] as num).toDouble(),
       freshnessNote: json['freshnessNote'] as String,
       price: (json['price'] as num).toInt(),
+      unit: json['unit']?.toString() ?? '',
       tags: stringList(json['tags']),
       status: _productStatus(json['status']?.toString() ?? ''),
       version: (json['version'] as num?)?.toInt() ?? 1,
@@ -310,6 +316,7 @@ class Product {
     'freshnessScore': freshnessScore,
     'freshnessNote': freshnessNote,
     'price': price,
+    if (unit.isNotEmpty) 'unit': unit,
     'tags': tags,
     'status': status,
     'version': version,

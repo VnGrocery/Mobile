@@ -237,7 +237,9 @@ class _HomeTabState extends State<HomeTab> {
                         if (spotlight.isNotEmpty) ...[
                           const SizedBox(height: 28),
                           RecommendationSection(
-                            recommendations: state.recommendations!,
+                            recommendations:
+                                state.recommendations ??
+                                Recommendations(products: spotlight),
                             products: spotlight,
                             title: l10n.homeSpotlightTitle,
                           ),

@@ -15,6 +15,8 @@ class AccountProfileSummary extends StatelessWidget {
   /// flipping it put a buyer into a seller app the server would refuse.
   final bool canSell;
   final ValueChanged<bool> onSellerModeChanged;
+  final bool upgradingToSeller;
+  final VoidCallback? onBecomeSeller;
 
   const AccountProfileSummary({
     super.key,
@@ -23,6 +25,8 @@ class AccountProfileSummary extends StatelessWidget {
     required this.isSeller,
     required this.canSell,
     required this.onSellerModeChanged,
+    this.upgradingToSeller = false,
+    this.onBecomeSeller,
   });
 
   @override
@@ -46,6 +50,75 @@ class AccountProfileSummary extends StatelessWidget {
             AccountRoleSwitch(
               isSeller: isSeller,
               onSellerModeChanged: onSellerModeChanged,
+            )
+          else if (onBecomeSeller != null)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: context.palette.positiveBg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.storefront_outlined,
+                        size: 18,
+                        color: context.palette.greenInk,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          Localizations.localeOf(context).languageCode == 'en'
+                              ? 'Open your own market stall'
+                              : 'Mở sạp bán hàng trên VnGrocery',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: context.palette.greenInk,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    Localizations.localeOf(context).languageCode == 'en'
+                        ? 'Post daily prices, generate crate QR codes, and build verified trust with nearby shoppers.'
+                        : 'Cập nhật giá bán hằng ngày, in mã QR lô hàng và xây dựng uy tín minh bạch với khách quanh chợ.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      height: 1.35,
+                      color: context.palette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: upgradingToSeller ? null : onBecomeSeller,
+                      icon: upgradingToSeller
+                          ? const SizedBox(
+                              width: 16,
+                              height: 16,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Icon(Icons.add_business_outlined, size: 18),
+                      label: Text(
+                        Localizations.localeOf(context).languageCode == 'en'
+                            ? 'Register as Seller'
+                            : 'Đăng ký mở sạp ngay',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             )
           else
             Text(

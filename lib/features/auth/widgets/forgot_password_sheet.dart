@@ -18,17 +18,18 @@ class ForgotPasswordSheet extends StatefulWidget {
 class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
+  final _tokenController = TextEditingController();
   final _newPassword = TextEditingController();
   final _confirmPassword = TextEditingController();
 
   int _step = 0;
   bool _showNew = false;
   bool _showConfirm = false;
-  String _resetToken = '';
 
   @override
   void dispose() {
     _email.dispose();
+    _tokenController.dispose();
     _newPassword.dispose();
     _confirmPassword.dispose();
     super.dispose();
@@ -38,7 +39,12 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_step == 0) {
       try {
-        _resetToken = await SessionManager.instance.forgotPassword(_email.text);
+        final returned = await SessionManager.instance.forgotPassword(
+          _email.text,
+        );
+        if (returned.isNotEmpty) {
+          _tokenController.text = returned;
+        }
       } catch (error) {
         if (mounted) AppFeedback.showSnackBar(context, error.toString());
         return;
@@ -49,7 +55,7 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
     }
     try {
       await SessionManager.instance.resetPassword(
-        _resetToken,
+        _tokenController.text.trim(),
         _newPassword.text,
       );
     } catch (error) {
@@ -105,6 +111,15 @@ class _ForgotPasswordSheetState extends State<ForgotPasswordSheet> {
                 validator: (value) => AppValidators.email(value, l10n),
               )
             else ...[
+              AuthTextField(
+                controller: _tokenController,
+                label: 'Mã xác nhận đặt lại mật khẩu',
+                icon: Icons.vpn_key_outlined,
+                validator: (value) => (value == null || value.trim().isEmpty)
+                    ? 'Vui lòng nhập mã xác nhận đã gửi qua email'
+                    : null,
+              ),
+              const SizedBox(height: 12),
               AuthPasswordField(
                 controller: _newPassword,
                 label: l10n.authNewPasswordLabel,

@@ -28,9 +28,14 @@ class HomeCubit extends Cubit<HomeState> with CloseSafeEmit {
       // Now that there is a point to search around, ask the server for just
       // the shops near it rather than keeping the whole catalogue.
       await load();
+      return;
     }
-    await loadRecommendations();
-    await loadOffers();
+    if (state.recommendations == null) {
+      await loadRecommendations();
+    }
+    if (state.offers.isEmpty) {
+      await loadOffers();
+    }
   }
 
   /// Loads suggestions for this reader.
@@ -63,21 +68,17 @@ class HomeCubit extends Cubit<HomeState> with CloseSafeEmit {
     final remote = _repositories.products.remote;
     if (remote == null) return;
     try {
-      // The wallet comes with them: an advert that invites a claim the reader
-      // already made is worse than no advert.
-      final results = await Future.wait([
-        remote.featuredVouchers(),
-        remote.wallet(),
-      ]);
-      final offers = results[0] as List<FeaturedVoucher>;
-      final wallet =
-          results[1] as List<({UserVoucher userVoucher, Voucher voucher})>;
-      emit(
-        state.withOffers(
-          offers,
-          claimed: wallet.map((item) => item.voucher.id).toSet(),
-        ),
-      );
+      // Load public featured vouchers first so guests and expired sessions
+      // still see live offers; wallet lookup is best-effort.
+      final offers = await remote.featuredVouchers();
+      var claimed = state.claimedOffers;
+      try {
+        final wallet = await remote.wallet();
+        claimed = wallet.map((item) => item.voucher.id).toSet();
+      } catch (_) {
+        claimed = const {};
+      }
+      emit(state.withOffers(offers, claimed: claimed));
     } catch (_) {
       // The slot hides itself rather than advertising an error.
     }
@@ -109,8 +110,7 @@ class HomeCubit extends Cubit<HomeState> with CloseSafeEmit {
         await _repositories.products.refreshShop(shop.id);
       }
       _emitCached(HomeStatus.ready);
-      await loadRecommendations();
-      await loadOffers();
+      await Future.wait([loadRecommendations(), loadOffers()]);
     } catch (_) {
       // Whatever is cached still gets shown; the status is what lets the tab
       // say the refresh failed instead of pretending there is nothing to sell.
@@ -127,11 +127,13 @@ class HomeCubit extends Cubit<HomeState> with CloseSafeEmit {
         shops: shops,
         products: products,
         // A catalogue refresh must not throw away a location already found,
-        // nor the suggestions loaded alongside it.
+        // nor the suggestions and offer state loaded alongside it.
         location: state.location,
         locationDenial: state.locationDenial,
         recommendations: state.recommendations,
         offers: state.offers,
+        claimedOffers: state.claimedOffers,
+        claimingOffer: state.claimingOffer,
       ),
     );
   }

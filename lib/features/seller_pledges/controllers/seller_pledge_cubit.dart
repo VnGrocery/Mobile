@@ -5,28 +5,43 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:vngrocery/core/bloc/close_safe_emit.dart';
 
 import 'package:vngrocery/core/network/api_exception.dart';
+import 'package:vngrocery/core/services/freshness_model.dart';
+import 'package:vngrocery/core/utils/media_url.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/data/repositories.dart';
+import 'package:vngrocery/features/home/category_presenter.dart';
 import 'package:vngrocery/features/seller_pledges/seller_pledge_presenter.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'seller_pledge_state.dart';
 
+typedef OnDeviceFreshnessScorer = Future<FreshnessResult> Function(Uint8List photo);
+
 class SellerPledgeCubit extends Cubit<SellerPledgeState> with CloseSafeEmit {
   final AppRepositories _repositories;
   final String productId;
+  final OnDeviceFreshnessScorer _onDeviceScorer;
 
-  SellerPledgeCubit({required this.productId, AppRepositories? repositories})
-    : _repositories = repositories ?? AppRepositories.instance,
-      super(SellerPledgeState.initial());
+  SellerPledgeCubit({
+    required this.productId,
+    AppRepositories? repositories,
+    OnDeviceFreshnessScorer? onDeviceScorer,
+  }) : _repositories = repositories ?? AppRepositories.instance,
+       _onDeviceScorer = onDeviceScorer ?? _defaultOnDeviceScorer,
+       super(SellerPledgeState.initial());
+
+  static Future<FreshnessResult> _defaultOnDeviceScorer(Uint8List photo) async {
+    final model = await FreshnessModel.load();
+    return model.score(photo);
+  }
 
   void back() {
     if (state.step <= 1) return;
     emit(state.copyWith(step: state.step - 1, committed: false));
   }
 
-  /// [photo] is the seller's own picture. Scoring a bundled image meant every
-  /// pledge in the system was derived from the same photo, and that hash is
-  /// what gets anchored on chain.
+  /// [photo] is the seller's own picture. Freshness scoring runs exclusively on
+  /// device via the bundled ONNX model (zero server AI), and the photo is
+  /// uploaded to IPFS via `/v1/media/images` to obtain its SHA-256 hash and CID.
   Future<void> capture(Uint8List photo) async {
     if (state.analyzing) return;
     emit(
@@ -42,16 +57,34 @@ class SellerPledgeCubit extends Cubit<SellerPledgeState> with CloseSafeEmit {
       return;
     }
     try {
-      final result = await remote.score(photo);
+      final freshness = await _onDeviceScorer(photo);
+      if (!freshness.isFood || freshness.tooFar) {
+        emit(
+          state.copyWith(
+            analyzing: false,
+            failure: SellerPledgeCaptureFailure.invalidImage,
+          ),
+        );
+        return;
+      }
+
+      final uploaded = await remote.uploadImageDetails(photo);
+      final rawCid = uploaded['imageCid']?.toString() ?? '';
+      final imageHash = uploaded['imageHash']?.toString() ?? '';
+      final productCategory = _repositories.products.byIdOrNull(productId)?.category.trim() ?? '';
+      final nextCategory = CategoryPresenter.selectable.contains(productCategory)
+          ? productCategory
+          : state.category;
+
       emit(
         state.copyWith(
           analyzing: false,
           step: 2,
-          aiScore: (result['score'] as num?)?.toDouble() ?? 0,
-          confidence: (result['confidence'] as num?)?.toDouble() ?? 0,
-          imageHash: result['imageHash']?.toString() ?? '',
-          imageCid: result['imageCid']?.toString() ?? '',
-          category: result['category']?.toString() ?? state.category,
+          aiScore: double.parse(freshness.score.toStringAsFixed(1)),
+          confidence: freshness.confidence,
+          imageHash: imageHash,
+          imageCid: extractIpfsCid(rawCid),
+          category: nextCategory,
         ),
       );
     } on ApiException catch (error) {

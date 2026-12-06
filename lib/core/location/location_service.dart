@@ -120,20 +120,17 @@ class LocationService {
   /// live fix, not just as the fallback once one fails.
   Future<Position?> _position() async {
     try {
-      final last = await Geolocator.getLastKnownPosition();
-      if (last != null) return last;
-    } catch (_) {
-      // Fall through to a live fix.
-    }
-    try {
       return await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          // Ranking by kilometres does not need a metre-accurate fix, and a
-          // coarse one arrives far faster and costs much less battery.
           accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 8),
+          timeLimit: Duration(seconds: 6),
         ),
       );
+    } catch (_) {
+      // Fall back to the cached position indoors when GPS cannot lock in time.
+    }
+    try {
+      return await Geolocator.getLastKnownPosition();
     } catch (_) {
       return null;
     }

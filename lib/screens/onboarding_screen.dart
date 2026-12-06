@@ -50,7 +50,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Future<void> _finish() async {
     await HiveStorageService.markOnboardingSeen();
     if (!mounted) return;
-    Navigator.pushReplacementNamed(context, Routes.auth);
+    Navigator.pushReplacementNamed(context, Routes.main);
   }
 
   void _next() {

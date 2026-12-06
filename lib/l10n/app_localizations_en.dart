@@ -229,18 +229,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDecreaseQuantity => 'Decrease quantity';
 
   @override
-  String get cartTitle => 'Checkout cart';
+  String get cartTitle => 'Shopping list';
 
   @override
-  String get cartClearTooltip => 'Clear cart';
+  String get cartClearTooltip => 'Clear list';
 
   @override
   String get cartEmptyBody =>
-      'Your cart is empty.\nAdd products to estimate totals and check vouchers.';
+      'Your shopping list is empty.\nAdd items by stall to estimate your market trip and check vouchers.';
 
   @override
   String get cartExpiryNotice =>
-      'Items in the cart are kept for 24 hours for pricing and voucher checks.';
+      'Items in your shopping list are kept for 24 hours to estimate stall costs and check offers.';
 
   @override
   String get cartGrandSubtotal => 'Grand subtotal';
@@ -278,7 +278,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cartShopTotal => 'Remaining';
 
   @override
-  String get cartBadgeTooltip => 'Cart';
+  String get cartBadgeTooltip => 'Shopping list';
 
   @override
   String get buyerCheckResultTitle => 'Check result';
@@ -406,7 +406,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountSellerNotApproved =>
-      'Want to open a shop? Ask an administrator to approve this account as a seller.';
+      'Want to open a stall? Enable seller mode below to create your shop and publish transparent prices.';
 
   @override
   String get accountSellerManagement => 'Seller management';
@@ -828,7 +828,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scannerLocalAiFailed =>
-      'Could not analyse on this device. You can still scan a code and send a photo to be checked.';
+      'Could not run the on-device AI model. Please retake a clearer photo or restart the app.';
 
   @override
   String get scannerCaptureFailed =>
@@ -845,6 +845,23 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountDarkMode => 'Dark mode';
+
+  @override
+  String get accountLanguage => 'Language';
+
+  @override
+  String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSelect => 'Select language';
+
+  @override
+  String languageChanged(Object language) {
+    return 'Language changed to $language';
+  }
 
   @override
   String get accountEditProfile => 'Edit profile';
@@ -1019,7 +1036,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get manualVoucherNotice =>
-      'Manual vouchers are details you enter yourself for storage and use at checkout. This content has not been verified by the store, so you are responsible for usage conditions.';
+      'Manual vouchers are details you enter yourself to save and use directly at the stall. This content has not been verified by the store, so please confirm usage conditions at the counter.';
 
   @override
   String get manualVoucherShopLabel => 'Applicable store';
@@ -1112,7 +1129,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get productDetailAddToCart => 'Add to cart';
+  String get productDetailAddToCart => 'Add to list';
 
   @override
   String get productDetailCounterImage => 'Counter image';
@@ -1269,7 +1286,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get voucherManualUseWarning =>
-      'This voucher information was entered manually and has not been verified by the store. Please re-check the conditions at checkout before using it.';
+      'This voucher information was entered manually and has not been verified by the store. Please re-check the conditions at the stall before using it.';
 
   @override
   String get voucherUsed => 'Voucher used';
@@ -1300,7 +1317,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String voucherRuleMinSpend(Object amount) {
-    return 'Orders from $amount';
+    return 'Spend from $amount';
   }
 
   @override
@@ -1600,21 +1617,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get freshnessModeManualHint =>
-      'You set the number. The server queues the photo and an AI pass re-scores it before anything is anchored.';
+      'You set the number. Manual reports wait for admin review before being anchored on the blockchain.';
 
   @override
   String get freshnessModeDevice => 'Let the AI on this phone score it';
 
   @override
   String get freshnessModeDeviceHint =>
-      'The model runs here, then the server checks its answer against its own pass before anchoring.';
+      'The ONNX model runs directly on your phone with zero server AI; verified scores are anchored to the blockchain.';
 
   @override
   String get freshnessModeDeviceRunning => 'Scoring on this phone...';
 
   @override
   String get freshnessModeDeviceUnavailable =>
-      'The model on this phone could not run, so nothing was scored here. Score it yourself and the server will still re-check it.';
+      'The on-device AI model could not run, so nothing was scored automatically. You can still score it yourself for review.';
 
   @override
   String get freshnessModeDeviceNotFood =>
@@ -1626,7 +1643,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get freshnessReportDeviceScored =>
-      'Scored on this phone. The server re-checks it before anchoring; you can still change the number.';
+      'Scored by the on-device ONNX model. You can still adjust the score before submitting and anchoring on chain.';
 
   @override
   String freshnessReportDeviceConfidence(String percent) {
@@ -1832,7 +1849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get qrLabelBackHome => 'Back to home';
 
   @override
-  String get homeAddToCart => 'Add to cart';
+  String get homeAddToCart => 'Add to list';
 
   @override
   String homeAddedToCart(Object name) {
@@ -2258,11 +2275,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Set a name, description, and address so buyers can find you.';
 
   @override
-  String get sellerOnboardingTitle2 => 'List products, manage orders';
+  String get sellerOnboardingTitle2 => 'List products & transparent prices';
 
   @override
   String get sellerOnboardingBody2 =>
-      'Add products, track orders, and chat with buyers right in the app.';
+      'Update unit prices, real counter photos, and printable crate QR labels so shoppers verify freshness.';
 
   @override
   String get sellerOnboardingTitle3 => 'Build trust';
@@ -2308,7 +2325,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String homeOfferMinSpend(String value) {
-    return 'Orders from $value';
+    return 'Spend from $value';
   }
 
   @override
@@ -2366,7 +2383,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myChecksPendingBody =>
-      'Photo saved, not yet scored by AI. Does not count towards the shop\'s score.';
+      'Photo saved and awaiting review. Does not count towards the shop\'s score yet.';
 
   @override
   String get myCheckDetailTitle => 'Check details';
@@ -2382,7 +2399,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trustReasonAwaitingAiReview =>
-      'The server AI has not scored this photo yet';
+      'This check photo is awaiting review';
 
   @override
   String get trustReasonCategoryMismatch =>
@@ -2521,7 +2538,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get voucherFieldPercent => 'Discount as a percentage';
 
   @override
-  String get voucherFieldMinSpend => 'Minimum order (đ)';
+  String get voucherFieldMinSpend => 'Minimum spend (đ)';
 
   @override
   String get voucherFieldQuantity => 'Quantity';

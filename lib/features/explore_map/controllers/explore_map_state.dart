@@ -1,12 +1,9 @@
 import 'package:vngrocery/core/location/geo.dart';
 import 'package:vngrocery/core/location/nearby.dart';
+import 'package:vngrocery/core/location/route_service.dart';
 import 'package:vngrocery/data/models.dart';
 
 /// Where the map is in finding the reader.
-///
-/// The map opened before the answer arrived, so it framed whatever shop
-/// happened to be first in the list. That reads as "here is the busiest
-/// neighbourhood" when what was asked for was "here is where you are".
 enum MapLocationStatus {
   /// Still asking. The map has nowhere honest to point yet.
   locating,
@@ -27,11 +24,27 @@ class ExploreMapState {
 
   final MapLocationStatus locationStatus;
 
+  /// Optional maximum distance filter in km (`null` shows all shops).
+  final double? maxDistanceKm;
+
+  /// Active routed path between [origin] and [selectedShop], if loaded.
+  final MapRoute? activeRoute;
+
+  /// True while fetching a road route from OSRM.
+  final bool routing;
+
+  /// False uses clean CARTO Voyager street tiles; true switches to OSM Standard.
+  final bool useOsmStandard;
+
   const ExploreMapState({
     this.shops = const [],
     this.selectedShopId,
     this.origin,
     this.locationStatus = MapLocationStatus.locating,
+    this.maxDistanceKm,
+    this.activeRoute,
+    this.routing = false,
+    this.useOsmStandard = false,
   });
 
   /// Shops near the reader, nearest first — the 5 km ring, widening to 20 km
@@ -42,11 +55,38 @@ class ExploreMapState {
     locate: (shop) => GeoPoint(shop.latitude, shop.longitude),
   );
 
+  /// All shops ranked nearest-first without dropping shops outside 5 km, so
+  /// panning across the city and searching any district always finds them.
+  List<Nearby<Shop>> get allRankedShops {
+    final currentOrigin = origin;
+    if (currentOrigin == null || !currentOrigin.isSet) {
+      return [for (final shop in shops) Nearby(shop, null)];
+    }
+
+    final located = <Nearby<Shop>>[];
+    final unlocated = <Nearby<Shop>>[];
+    for (final shop in shops) {
+      final point = GeoPoint(shop.latitude, shop.longitude);
+      if (!point.isSet) {
+        unlocated.add(Nearby(shop, null));
+      } else {
+        located.add(Nearby(shop, distanceKm(currentOrigin, point)));
+      }
+    }
+    located.sort((a, b) => a.distanceKm!.compareTo(b.distanceKm!));
+    return [...located, ...unlocated];
+  }
+
+  /// Distance in km from [origin] to [shop], or null if either lacks coords.
+  double? distanceToShopKm(Shop shop) {
+    final currentOrigin = origin;
+    if (currentOrigin == null || !currentOrigin.isSet) return null;
+    final point = GeoPoint(shop.latitude, shop.longitude);
+    if (!point.isSet) return null;
+    return distanceKm(currentOrigin, point);
+  }
+
   /// What the map should be centred on.
-  ///
-  /// The reader if known. Falling back to a shop is only right once locating
-  /// has actually failed: doing it while the answer is still coming is what
-  /// made the map open on a cluster of shops instead of on you.
   GeoPoint? get center {
     if (origin != null && origin!.isSet) return origin;
     if (locationStatus == MapLocationStatus.locating) return null;
@@ -63,17 +103,33 @@ class ExploreMapState {
     return shops.where((shop) => shop.id == shopId).firstOrNull;
   }
 
+  static const _sentinel = Object();
+
   ExploreMapState copyWith({
     List<Shop>? shops,
-    String? selectedShopId,
+    Object? selectedShopId = _sentinel,
     GeoPoint? origin,
     MapLocationStatus? locationStatus,
+    Object? maxDistanceKm = _sentinel,
+    Object? activeRoute = _sentinel,
+    bool? routing,
+    bool? useOsmStandard,
   }) {
     return ExploreMapState(
       shops: shops ?? this.shops,
-      selectedShopId: selectedShopId ?? this.selectedShopId,
+      selectedShopId: identical(selectedShopId, _sentinel)
+          ? this.selectedShopId
+          : selectedShopId as String?,
       origin: origin ?? this.origin,
       locationStatus: locationStatus ?? this.locationStatus,
+      maxDistanceKm: identical(maxDistanceKm, _sentinel)
+          ? this.maxDistanceKm
+          : maxDistanceKm as double?,
+      activeRoute: identical(activeRoute, _sentinel)
+          ? this.activeRoute
+          : activeRoute as MapRoute?,
+      routing: routing ?? this.routing,
+      useOsmStandard: useOsmStandard ?? this.useOsmStandard,
     );
   }
 }

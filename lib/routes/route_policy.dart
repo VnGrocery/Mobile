@@ -12,6 +12,12 @@ class RoutePolicy {
     'splash',
     'onboarding',
     'auth',
+    'main',
+    'explore_map',
+    'product_detail',
+    'store_detail',
+    'blockchain_proof',
+    'scan',
   };
 
   static const buyerRoutes = {
@@ -21,8 +27,10 @@ class RoutePolicy {
   static const sellerRoutes = {
     'seller_products',
     'seller_create_product',
+    'seller_edit_product',
     'seller_create_pledge',
     'seller_shop',
+    'seller_vouchers',
     'pledge_history',
     'qr_label',
   };

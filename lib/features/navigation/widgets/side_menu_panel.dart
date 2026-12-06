@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vngrocery/core/widgets/language_dropdown_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:vngrocery/l10n/app_localizations.dart';
@@ -80,6 +81,15 @@ class SideMenuPanel extends StatelessWidget {
                                 const SizedBox(height: 8),
                               ],
                               const Spacer(),
+                              LanguageDropdownButton(
+                                compact: true,
+                                backgroundColor:
+                                    Colors.white.withValues(alpha: 0.16),
+                                textColor: Colors.white,
+                                borderColor:
+                                    Colors.white.withValues(alpha: 0.25),
+                              ),
+                              const SizedBox(height: 12),
                               const SideMenuFootnote(),
                             ],
                           ),

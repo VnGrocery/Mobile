@@ -33,7 +33,7 @@ class VoucherRepository {
       code: code,
       shopId: shopId,
       orderValue: orderValue,
-      now: DateTime(2026, 5, 30),
+      now: DateTime.now(),
     );
   }
 

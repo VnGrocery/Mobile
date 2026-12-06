@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:vngrocery/features/home/category_presenter.dart';
+import 'package:vngrocery/features/seller_products/controllers/seller_create_product_state.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/theme/app_colors.dart';
 import 'package:vngrocery/theme/app_palette.dart';
@@ -73,7 +74,9 @@ class SellerCreateProductFields extends StatelessWidget {
   final TextEditingController description;
   final TextEditingController tags;
   final String category;
+  final String unit;
   final ValueChanged<String> onCategoryChanged;
+  final ValueChanged<String>? onUnitChanged;
   final ValueChanged<String> onRequiredChanged;
 
   const SellerCreateProductFields({
@@ -83,7 +86,9 @@ class SellerCreateProductFields extends StatelessWidget {
     required this.description,
     required this.tags,
     required this.category,
+    this.unit = 'kg',
     required this.onCategoryChanged,
+    this.onUnitChanged,
     required this.onRequiredChanged,
   });
 
@@ -104,6 +109,37 @@ class SellerCreateProductFields extends StatelessWidget {
           onChanged: onRequiredChanged,
           decoration: InputDecoration(labelText: l10n.sellerProductPriceLabel),
         ),
+        if (onUnitChanged != null) ...[
+          const SizedBox(height: 14),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              Localizations.localeOf(context).languageCode == 'en'
+                  ? 'Selling unit'
+                  : 'Đơn vị tính',
+              style: TextStyle(
+                fontSize: 14,
+                color: context.palette.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final item in SellerCreateProductState.units)
+                  ChoiceChip(
+                    label: Text(item),
+                    selected: unit == item,
+                    onSelected: (_) => onUnitChanged!(item),
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 16),
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 4),

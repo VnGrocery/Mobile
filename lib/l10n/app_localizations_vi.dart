@@ -227,18 +227,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get commonDecreaseQuantity => 'Giảm số lượng';
 
   @override
-  String get cartTitle => 'Giỏ tính tiền';
+  String get cartTitle => 'Danh sách đi chợ';
 
   @override
-  String get cartClearTooltip => 'Xóa giỏ';
+  String get cartClearTooltip => 'Xóa danh sách';
 
   @override
   String get cartEmptyBody =>
-      'Giỏ đang trống.\nThêm sản phẩm để tính tiền và kiểm tra voucher.';
+      'Danh sách đi chợ đang trống.\nThêm mặt hàng theo từng sạp để ước tính chi tiêu và kiểm tra ưu đãi.';
 
   @override
   String get cartExpiryNotice =>
-      'Sản phẩm trong giỏ chỉ được giữ 24 giờ để tính tiền và kiểm tra voucher.';
+      'Danh sách đi chợ được giữ 24 giờ để ước tính chi phí mua tại sạp và kiểm tra ưu đãi.';
 
   @override
   String get cartGrandSubtotal => 'Tổng tạm tính';
@@ -276,7 +276,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get cartShopTotal => 'Còn lại';
 
   @override
-  String get cartBadgeTooltip => 'Giỏ hàng';
+  String get cartBadgeTooltip => 'Danh sách đi chợ';
 
   @override
   String get buyerCheckResultTitle => 'Kết quả kiểm tra';
@@ -404,7 +404,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accountSellerNotApproved =>
-      'Muốn mở cửa hàng? Liên hệ quản trị viên để được cấp quyền người bán.';
+      'Muốn mở sạp hàng? Bật quyền người bán ngay bên dưới để tạo sạp và cập nhật giá minh bạch.';
 
   @override
   String get accountSellerManagement => 'Quản lý bán hàng';
@@ -824,7 +824,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get scannerLocalAiFailed =>
-      'Chưa phân tích được trên máy này. Bạn vẫn có thể quét mã rồi chụp để gửi đi kiểm tra.';
+      'Không chạy được mô hình AI trên máy này. Hãy thử chụp lại rõ hơn hoặc khởi động lại ứng dụng.';
 
   @override
   String get scannerCaptureFailed =>
@@ -841,6 +841,23 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get accountDarkMode => 'Chế độ tối';
+
+  @override
+  String get accountLanguage => 'Ngôn ngữ';
+
+  @override
+  String get languageVietnamese => 'Tiếng Việt';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get languageSelect => 'Chọn ngôn ngữ';
+
+  @override
+  String languageChanged(Object language) {
+    return 'Đã đổi ngôn ngữ sang $language';
+  }
 
   @override
   String get accountEditProfile => 'Sửa hồ sơ';
@@ -1015,7 +1032,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get manualVoucherNotice =>
-      'Voucher thủ công là thông tin do bạn tự nhập để lưu trữ và sử dụng tại quầy. Nội dung này chưa được cửa hàng xác thực, bạn tự chịu trách nhiệm về điều kiện sử dụng.';
+      'Voucher thủ công là thông tin do bạn tự nhập để lưu trữ và dùng trực tiếp tại sạp. Nội dung này chưa được cửa hàng xác thực, bạn tự kiểm tra điều kiện áp dụng tại quầy.';
 
   @override
   String get manualVoucherShopLabel => 'Cửa hàng áp dụng';
@@ -1109,7 +1126,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get productDetailAddToCart => 'Thêm vào giỏ';
+  String get productDetailAddToCart => 'Thêm vào danh sách';
 
   @override
   String get productDetailCounterImage => 'Ảnh từ quầy';
@@ -1295,7 +1312,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String voucherRuleMinSpend(Object amount) {
-    return 'Đơn từ $amount';
+    return 'Mua từ $amount';
   }
 
   @override
@@ -1591,21 +1608,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get freshnessModeManualHint =>
-      'Bạn tự đặt điểm. Máy chủ xếp ảnh vào hàng đợi và AI chấm lại trước khi ghi lên chuỗi.';
+      'Bạn tự đặt điểm. Báo cáo tự chấm được lưu ở trạng thái chờ quản trị viên duyệt trước khi neo lên blockchain.';
 
   @override
   String get freshnessModeDevice => 'Để AI trên máy chấm';
 
   @override
   String get freshnessModeDeviceHint =>
-      'Mô hình chạy ngay trên máy, sau đó máy chủ đối chiếu với lượt chấm của mình rồi mới ghi lên chuỗi.';
+      'Mô hình ONNX chạy trực tiếp trên điện thoại của bạn, không gửi lên AI máy chủ; điểm đạt chuẩn sẽ được xác thực và neo lên blockchain.';
 
   @override
   String get freshnessModeDeviceRunning => 'Đang chấm trên máy...';
 
   @override
   String get freshnessModeDeviceUnavailable =>
-      'Mô hình trên máy không chạy được nên chưa có điểm nào. Bạn tự chấm, máy chủ vẫn sẽ kiểm tra lại.';
+      'Mô hình AI trên máy không chạy được nên chưa có điểm tự động. Bạn vẫn có thể tự chấm để gửi duyệt.';
 
   @override
   String get freshnessModeDeviceNotFood =>
@@ -1617,7 +1634,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get freshnessReportDeviceScored =>
-      'Điểm do AI trên máy chấm. Máy chủ sẽ kiểm tra lại trước khi ghi lên chuỗi; bạn vẫn sửa được điểm.';
+      'Điểm do mô hình ONNX trên điện thoại chấm. Bạn có thể điều chỉnh lại trước khi gửi lưu và neo blockchain.';
 
   @override
   String freshnessReportDeviceConfidence(String percent) {
@@ -1821,7 +1838,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get qrLabelBackHome => 'Về màn hình chính';
 
   @override
-  String get homeAddToCart => 'Thêm vào giỏ';
+  String get homeAddToCart => 'Thêm vào danh sách';
 
   @override
   String homeAddedToCart(Object name) {
@@ -2246,11 +2263,11 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đặt tên, mô tả và địa chỉ để khách hàng dễ dàng tìm thấy bạn.';
 
   @override
-  String get sellerOnboardingTitle2 => 'Đăng sản phẩm, quản lý đơn hàng';
+  String get sellerOnboardingTitle2 => 'Đăng sản phẩm & giá bán minh bạch';
 
   @override
   String get sellerOnboardingBody2 =>
-      'Thêm sản phẩm, theo dõi đơn hàng và trò chuyện với khách mua ngay trên ứng dụng.';
+      'Cập nhật giá theo đơn vị tính, ảnh thật tại sạp và in mã QR lô hàng để khách đối chiếu độ tươi.';
 
   @override
   String get sellerOnboardingTitle3 => 'Xây dựng uy tín';
@@ -2296,7 +2313,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String homeOfferMinSpend(String value) {
-    return 'Đơn từ $value';
+    return 'Mua từ $value';
   }
 
   @override
@@ -2354,7 +2371,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get myChecksPendingBody =>
-      'Ảnh đã lưu, AI chưa chấm. Chưa tính vào điểm của shop.';
+      'Ảnh đã lưu và đang chờ duyệt. Chưa tính vào điểm của cửa hàng.';
 
   @override
   String get myCheckDetailTitle => 'Chi tiết kiểm tra';
@@ -2369,7 +2386,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get myCheckDetailCheckedAt => 'Thời điểm kiểm tra';
 
   @override
-  String get trustReasonAwaitingAiReview => 'AI trên máy chủ chưa chấm ảnh này';
+  String get trustReasonAwaitingAiReview => 'Ảnh kiểm chứng đang chờ duyệt';
 
   @override
   String get trustReasonCategoryMismatch =>
@@ -2508,7 +2525,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get voucherFieldPercent => 'Giảm theo phần trăm';
 
   @override
-  String get voucherFieldMinSpend => 'Đơn tối thiểu (đ)';
+  String get voucherFieldMinSpend => 'Mức mua tối thiểu (đ)';
 
   @override
   String get voucherFieldQuantity => 'Số lượng';

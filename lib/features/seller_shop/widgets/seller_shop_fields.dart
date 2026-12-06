@@ -9,6 +9,14 @@ class SellerShopFields extends StatelessWidget {
   final TextEditingController name;
   final TextEditingController description;
   final TextEditingController address;
+  final TextEditingController? phone;
+  final TextEditingController? zalo;
+  final TextEditingController? openHours;
+  final double? latitude;
+  final double? longitude;
+  final bool locating;
+  final VoidCallback? onPickGps;
+  final VoidCallback? onPickMap;
 
   /// Why the shop is being changed. Null while creating one: there is no
   /// previous state to explain.
@@ -26,6 +34,14 @@ class SellerShopFields extends StatelessWidget {
     required this.description,
     required this.address,
     required this.onChanged,
+    this.phone,
+    this.zalo,
+    this.openHours,
+    this.latitude,
+    this.longitude,
+    this.locating = false,
+    this.onPickGps,
+    this.onPickMap,
     this.changeReason,
     this.commentModeration,
     this.onCommentModerationChanged,
@@ -34,7 +50,13 @@ class SellerShopFields extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final hasCoords =
+        latitude != null &&
+        longitude != null &&
+        (latitude!.abs() > 0.0001 || longitude!.abs() > 0.0001);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SellerShopTextField(
           controller: name,
@@ -57,6 +79,105 @@ class SellerShopFields extends StatelessWidget {
           icon: Icons.location_on,
           onChanged: onChanged,
         ),
+        if (onPickGps != null || onPickMap != null) ...[
+          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: context.palette.mutedSurface,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(
+                      hasCoords ? Icons.my_location : Icons.location_searching,
+                      size: 18,
+                      color: context.palette.greenInk,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        hasCoords
+                            ? '${latitude!.toStringAsFixed(5)}, ${longitude!.toStringAsFixed(5)}'
+                            : (isEn
+                                  ? 'Set stall GPS so nearby shoppers can find you'
+                                  : 'Cập nhật tọa độ GPS để khách quanh chợ tìm thấy sạp'),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: context.palette.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    if (onPickGps != null)
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: locating ? null : onPickGps,
+                        icon: locating
+                            ? const SizedBox(
+                                width: 14,
+                                height: 14,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(Icons.my_location, size: 16),
+                        label: Text(isEn ? 'Use GPS' : 'Lấy GPS'),
+                      ),
+                    if (onPickMap != null)
+                      TextButton.icon(
+                        style: TextButton.styleFrom(
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        onPressed: onPickMap,
+                        icon: const Icon(Icons.map_outlined, size: 16),
+                        label: Text(
+                          isEn ? 'Pick on map' : 'Chọn trên bản đồ',
+                        ),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (phone != null) ...[
+          const SizedBox(height: 12),
+          SellerShopTextField(
+            controller: phone!,
+            label: isEn ? 'Phone number' : 'Số điện thoại sạp',
+            icon: Icons.call_outlined,
+            onChanged: onChanged,
+          ),
+        ],
+        if (zalo != null) ...[
+          const SizedBox(height: 12),
+          SellerShopTextField(
+            controller: zalo!,
+            label: isEn ? 'Zalo contact (phone or link)' : 'Zalo liên hệ (SĐT hoặc link)',
+            icon: Icons.chat_bubble_outline,
+            onChanged: onChanged,
+          ),
+        ],
+        if (openHours != null) ...[
+          const SizedBox(height: 12),
+          SellerShopTextField(
+            controller: openHours!,
+            label: isEn ? 'Opening hours (e.g. 05:30 - 18:30)' : 'Giờ mở cửa (VD: 05:30 - 18:30)',
+            icon: Icons.schedule_outlined,
+            onChanged: onChanged,
+          ),
+        ],
         if (commentModeration != null) ...[
           const SizedBox(height: 12),
           _CommentModerationSwitch(
@@ -73,8 +194,6 @@ class SellerShopFields extends StatelessWidget {
             onChanged: onChanged,
           ),
           const SizedBox(height: 6),
-          // Says what the reason is for, so it does not read as one more box
-          // to fill in.
           Text(
             l10n.changeReasonExplainer,
             style: TextStyle(

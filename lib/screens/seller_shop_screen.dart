@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:vngrocery/core/location/location_service.dart';
 import 'package:vngrocery/core/ui/app_feedback.dart';
 import 'package:vngrocery/features/account/controllers/session_cubit.dart';
 import 'package:vngrocery/features/account/controllers/session_state.dart';
 import 'package:vngrocery/features/seller_shop/controllers/seller_shop_cubit.dart';
 import 'package:vngrocery/features/seller_shop/controllers/seller_shop_state.dart';
+import 'package:vngrocery/features/seller_shop/widgets/seller_location_picker_sheet.dart';
 import 'package:vngrocery/features/seller_shop/widgets/seller_shop_components.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/routes/app_routes.dart';
@@ -36,9 +38,15 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
   final TextEditingController _name = TextEditingController();
   final TextEditingController _description = TextEditingController();
   final TextEditingController _address = TextEditingController();
+  final TextEditingController _phone = TextEditingController();
+  final TextEditingController _zalo = TextEditingController();
+  final TextEditingController _openHours = TextEditingController();
+  double? _latitude;
+  double? _longitude;
+  bool _locating = false;
 
-  /// Why this edit is being made. Signed with the change, so the server
-  /// refuses an update without it.
+  /// Why this edit is being made. Signed with the change; if left empty a
+  /// clean default reason is applied automatically.
   final TextEditingController _changeReason = TextEditingController();
 
   /// The shop the fields were last filled from. The shop arrives after the
@@ -50,10 +58,7 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
   bool _commentModeration = false;
 
   bool _canSave(SellerShopState state) {
-    if (_name.text.trim().isEmpty || _address.text.trim().isEmpty) return false;
-    // Creating a shop explains itself; changing one has to say why.
-    if (state.isCreating) return true;
-    return _changeReason.text.trim().length >= 5;
+    return _name.text.trim().isNotEmpty && _address.text.trim().isNotEmpty;
   }
 
   @override
@@ -76,7 +81,59 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
     _name.text = shop.name;
     _description.text = shop.description;
     _address.text = shop.address;
+    _phone.text = shop.phone;
+    _zalo.text = shop.zalo;
+    _openHours.text = shop.openHours;
+    if (shop.latitude != 0 || shop.longitude != 0) {
+      _latitude = shop.latitude;
+      _longitude = shop.longitude;
+    }
     _commentModeration = shop.commentModeration;
+  }
+
+  Future<void> _pickGps() async {
+    if (_locating) return;
+    setState(() => _locating = true);
+    final (loc, _) = await LocationService.instance.current();
+    if (!mounted) return;
+    setState(() {
+      _locating = false;
+      if (loc != null) {
+        _latitude = loc.point.latitude;
+        _longitude = loc.point.longitude;
+      }
+    });
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    AppFeedback.showSnackBar(
+      context,
+      loc != null
+          ? (isEn
+                ? 'GPS location updated!'
+                : 'Đã cập nhật tọa độ GPS hiện tại!')
+          : (isEn
+                ? 'Could not get GPS fix. Check location permissions.'
+                : 'Chưa lấy được vị trí GPS. Hãy bật định vị và thử lại.'),
+      icon: loc != null ? Icons.my_location : Icons.location_off_outlined,
+    );
+  }
+
+  Future<void> _pickOnMap() async {
+    final picked = await SellerLocationPickerSheet.show(
+      context,
+      latitude: _latitude,
+      longitude: _longitude,
+    );
+    if (!mounted || picked == null) return;
+    setState(() {
+      _latitude = picked.latitude;
+      _longitude = picked.longitude;
+    });
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    AppFeedback.showSnackBar(
+      context,
+      isEn ? 'Map location pinned!' : 'Đã ghim vị trí sạp trên bản đồ!',
+      icon: Icons.location_on,
+    );
   }
 
   @override
@@ -85,6 +142,9 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
     _name.dispose();
     _description.dispose();
     _address.dispose();
+    _phone.dispose();
+    _zalo.dispose();
+    _openHours.dispose();
     _changeReason.dispose();
     super.dispose();
   }
@@ -139,6 +199,14 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
                     name: _name,
                     description: _description,
                     address: _address,
+                    phone: _phone,
+                    zalo: _zalo,
+                    openHours: _openHours,
+                    latitude: _latitude,
+                    longitude: _longitude,
+                    locating: _locating,
+                    onPickGps: _pickGps,
+                    onPickMap: _pickOnMap,
                     changeReason: state.isCreating ? null : _changeReason,
                     commentModeration: state.isCreating
                         ? null
@@ -208,6 +276,11 @@ class _SellerShopScreenState extends State<SellerShopScreen> {
         name: _name.text,
         description: _description.text,
         address: _address.text,
+        phone: _phone.text,
+        zalo: _zalo.text,
+        openHours: _openHours.text,
+        latitude: _latitude,
+        longitude: _longitude,
         changeReason: _changeReason.text,
         commentModeration: _commentModeration,
       );

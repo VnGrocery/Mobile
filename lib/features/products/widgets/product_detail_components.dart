@@ -95,7 +95,7 @@ class ProductTitleBlock extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          l10n.productDetailPricePerKg(formatVnd(product.price)),
+          '${formatVnd(product.price)} / ${product.unit.trim().isEmpty ? 'kg' : product.unit.trim()}',
           style: const TextStyle(
             fontSize: 18,
             color: AppColors.priceRed,
@@ -184,18 +184,54 @@ class ProductScoreCard extends StatelessWidget {
 
   const ProductScoreCard({super.key, required this.score});
 
+  static ({String label, Color color, Color bg, IconData icon}) _tier(
+    BuildContext context,
+    double score,
+  ) {
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    if (score <= 0) {
+      return (
+        label: isEn ? 'Not rated today' : 'Chưa có đánh giá hôm nay',
+        color: AppColors.textSecondary,
+        bg: AppColors.lightGray,
+        icon: Icons.help_outline,
+      );
+    }
+    if (score >= 7.0) {
+      return (
+        label: isEn ? 'Fresh & Crisp' : 'Tươi ngon',
+        color: AppColors.trustGreen,
+        bg: AppColors.trustGreenBg,
+        icon: Icons.eco_outlined,
+      );
+    }
+    if (score >= 5.0) {
+      return (
+        label: isEn ? 'Inspect carefully' : 'Cần xem kỹ',
+        color: AppColors.warningText,
+        bg: AppColors.warningBg,
+        icon: Icons.visibility_outlined,
+      );
+    }
+    return (
+      label: isEn ? 'Signs of spoilage' : 'Có dấu hiệu hỏng',
+      color: AppColors.priceRed,
+      bg: AppColors.errorBg,
+      icon: Icons.warning_amber_outlined,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final tier = _tier(context, score);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.primaryGreen.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.primaryGreen.withValues(alpha: 0.2),
-        ),
+        color: context.palette.card,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.palette.border),
       ),
       child: Row(
         children: [
@@ -205,12 +241,39 @@ class ProductScoreCard extends StatelessWidget {
               children: [
                 Text(
                   l10n.productDetailLatestScoreTitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryGreen,
+                    fontWeight: FontWeight.w700,
+                    color: context.palette.greenInk,
                   ),
                 ),
+                const SizedBox(height: 6),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: tier.bg,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(tier.icon, size: 14, color: tier.color),
+                      const SizedBox(width: 5),
+                      Text(
+                        tier.label,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: tier.color,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 6),
                 Text(
                   l10n.productDetailLatestScoreSubtitle,
                   style: TextStyle(
@@ -221,12 +284,15 @@ class ProductScoreCard extends StatelessWidget {
               ],
             ),
           ),
-          ScoreRingBadge(
-            score: score,
-            size: 56,
-            scoreFontSize: 20,
-            labelFontSize: 11,
-          ),
+          if (score > 0) ...[
+            const SizedBox(width: 12),
+            ScoreRingBadge(
+              score: score,
+              size: 56,
+              scoreFontSize: 20,
+              labelFontSize: 11,
+            ),
+          ],
         ],
       ),
     );

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:vngrocery/core/network/api_exception.dart';
 import 'package:vngrocery/core/ui/app_feedback.dart';
 import 'package:vngrocery/features/engagement/controllers/engagement_cubit.dart';
-import 'package:vngrocery/features/engagement/widgets/chain_anchor_badge.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
+import 'package:vngrocery/routes/app_routes.dart';
 import 'package:vngrocery/theme/app_palette.dart';
 
 /// Like and love for one product, with the totals and their anchor.
@@ -51,7 +52,6 @@ class ProductReactionBar extends StatelessWidget {
               busy: state.pending == 'love',
               onTap: () => _toggle(context, 'love'),
             ),
-            ChainAnchorBadge(engagement: data),
           ],
         );
       },
@@ -62,6 +62,25 @@ class ProductReactionBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     try {
       await context.read<EngagementCubit>().toggle(kind);
+    } on ApiException catch (error) {
+      if (!context.mounted) return;
+      if (error.statusCode == 401) {
+        final isEn = Localizations.localeOf(context).languageCode == 'en';
+        AppFeedback.showSnackBar(
+          context,
+          isEn
+              ? 'Please sign in to like or love this product.'
+              : 'Vui lòng đăng nhập để thả tương tác sản phẩm.',
+          icon: Icons.login,
+        );
+        Navigator.pushNamed(context, Routes.auth);
+        return;
+      }
+      AppFeedback.showSnackBar(
+        context,
+        l10n.engagementActionFailed,
+        icon: Icons.error_outline,
+      );
     } catch (_) {
       if (!context.mounted) return;
       AppFeedback.showSnackBar(

@@ -22,6 +22,7 @@ class RecommendedProduct {
   final String name;
   final String category;
   final double price;
+  final String unit;
   final List<String> imageUrls;
 
   /// 0..1. Only used to order the list; never shown, because a bare number
@@ -40,6 +41,7 @@ class RecommendedProduct {
     required this.name,
     required this.category,
     required this.price,
+    this.unit = '',
     this.imageUrls = const [],
     this.score = 0,
     this.reasons = const [],
@@ -54,6 +56,7 @@ class RecommendedProduct {
         name: json['name']?.toString() ?? '',
         category: json['category']?.toString() ?? '',
         price: (json['price'] as num?)?.toDouble() ?? 0,
+        unit: json['unit']?.toString() ?? '',
         imageUrls: stringList(json['imageUrls']),
         score: (json['score'] as num?)?.toDouble() ?? 0,
         reasons: stringList(json['reasons']),

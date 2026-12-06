@@ -22,7 +22,14 @@ class StoreDetailCubit extends Cubit<StoreDetailState> with CloseSafeEmit {
         _repositories.reviews.refresh(shopId),
       ]);
       _emitCached(shopId);
-    } catch (_) {}
+      if (state.shop == null) {
+        emit(const StoreDetailState(loading: false, loadFailed: true));
+      }
+    } catch (_) {
+      if (state.shop == null) {
+        emit(const StoreDetailState(loading: false, loadFailed: true));
+      }
+    }
   }
 
   void _emitCached(String shopId) {
@@ -33,6 +40,8 @@ class StoreDetailCubit extends Cubit<StoreDetailState> with CloseSafeEmit {
         shop: shop,
         products: _repositories.products.all(shopId: shopId),
         reviews: _repositories.reviews.ofShop(shopId),
+        loading: false,
+        loadFailed: false,
       ),
     );
   }

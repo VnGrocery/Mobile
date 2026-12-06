@@ -7,14 +7,13 @@ import 'package:vngrocery/theme/app_colors.dart';
 import 'package:vngrocery/utils/format.dart';
 import 'package:vngrocery/theme/app_palette.dart';
 
-const _defaultLabel = 'Điểm đánh giá';
 
 class ScoreRingBadge extends StatelessWidget {
   /// On the server's 0-10 scale.
   final double score;
   final double size;
   final double strokeWidth;
-  final String label;
+  final String? label;
   final double scoreFontSize;
   final double labelFontSize;
 
@@ -23,7 +22,7 @@ class ScoreRingBadge extends StatelessWidget {
     required this.score,
     this.size = 48,
     this.strokeWidth = 2,
-    this.label = _defaultLabel,
+    this.label,
     this.scoreFontSize = 18,
     this.labelFontSize = 11,
   });
@@ -31,9 +30,7 @@ class ScoreRingBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scoreColor = scoreTrustColor(score);
-    final resolvedLabel = label == _defaultLabel
-        ? AppLocalizations.of(context).scoreBadgeLabel
-        : label;
+    final resolvedLabel = label ?? AppLocalizations.of(context).scoreBadgeLabel;
     // The ring is a CustomPaint: it announces nothing, and the digits and the
     // caption below it read as two unrelated fragments.
     return Semantics(

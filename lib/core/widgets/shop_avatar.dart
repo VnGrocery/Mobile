@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import 'package:vngrocery/core/utils/media_url.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/theme/app_colors.dart';
 import 'package:vngrocery/theme/app_palette.dart';
@@ -16,13 +17,7 @@ class ShopAvatar extends StatelessWidget {
 
   const ShopAvatar({super.key, required this.shop, this.radius = 22});
 
-  /// Uploads come back as a gateway URL; `ipfs://` and `sha256:` forms are
-  /// identifiers the image loader cannot fetch.
-  String? get _loadableUrl {
-    final url = shop.logoUrl?.trim() ?? '';
-    if (url.startsWith('http://') || url.startsWith('https://')) return url;
-    return null;
-  }
+  String? get _loadableUrl => resolveMediaUrl(shop.logoUrl);
 
   @override
   Widget build(BuildContext context) {

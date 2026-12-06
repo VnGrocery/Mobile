@@ -5,6 +5,20 @@
         so a user who grants it gets a tighter "within 5 km" ring. -->
    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+   <queries>
+     <intent>
+       <action android:name="android.intent.action.VIEW" />
+       <data android:scheme="https" />
+     </intent>
+     <intent>
+       <action android:name="android.intent.action.VIEW" />
+       <data android:scheme="geo" />
+     </intent>
+     <intent>
+       <action android:name="android.intent.action.DIAL" />
+       <data android:scheme="tel" />
+     </intent>
+   </queries>
    <!-- enableOnBackInvokedCallback opts into the Android 13+ predictive back
         preview. Nothing in the app blocks the gesture; without the flag it
         just falls back to the legacy instant pop. -->

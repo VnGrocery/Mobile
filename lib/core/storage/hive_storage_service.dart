@@ -7,6 +7,7 @@ class HiveStorageService {
   static const metadataBoxName = 'storage_metadata';
   static const _schemaVersionKey = 'schema_version';
   static const _onboardingSeenKey = 'onboarding_seen';
+  static const _localeKey = 'app_locale';
 
   static const cartBoxName = 'cart_cache';
   static const productBoxName = 'product_cache';
@@ -31,6 +32,15 @@ class HiveStorageService {
   static Future<void> markOnboardingSeen() async {
     await tryMetadataBox()?.put(_onboardingSeenKey, true);
   }
+  /// Returns the saved language code ('vi' or 'en') if the user previously selected one.
+  static String? get savedLocale =>
+      tryMetadataBox()?.get(_localeKey) as String?;
+
+  /// Persists the selected language code so it survives app restarts.
+  static Future<void> saveLocale(String languageCode) async {
+    await tryMetadataBox()?.put(_localeKey, languageCode);
+  }
+
 
   static Box<Object>? tryMetadataBox() {
     if (!Hive.isBoxOpen(metadataBoxName)) return null;

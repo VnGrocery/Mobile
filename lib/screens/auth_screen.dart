@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:vngrocery/core/widgets/language_dropdown_button.dart';
 import 'package:vngrocery/core/ui/app_feedback.dart';
 import 'package:vngrocery/core/validation/app_validators.dart';
 import 'package:vngrocery/features/account/controllers/session_cubit.dart';
@@ -68,7 +69,11 @@ class _AuthScreenState extends State<AuthScreen> {
           child: ListView(
             padding: const EdgeInsets.all(24),
             children: [
-              const SizedBox(height: 44),
+              const Align(
+                alignment: Alignment.centerRight,
+                child: LanguageDropdownButton(compact: true),
+              ),
+              const SizedBox(height: 20),
               const AuthBrandHeader(),
               const SizedBox(height: 8),
               AuthSubtitle(register: _isRegister),

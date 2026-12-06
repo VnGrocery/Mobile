@@ -15,6 +15,8 @@ Color _gradeColor(TrustGrade grade) {
       return AppColors.warningOrange;
     case TrustGrade.risk:
       return AppColors.priceRed;
+    case TrustGrade.newShop:
+      return AppColors.primaryGreen;
   }
 }
 
@@ -26,8 +28,34 @@ class TrustGradeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // A shop with no signal yet is not "risky"; it simply has nothing to show.
-    if (!summary.hasData) return const SizedBox.shrink();
+    if (summary.grade == TrustGrade.newShop || !summary.hasData) {
+      if (summary.grade != TrustGrade.newShop) return const SizedBox.shrink();
+      final color = _gradeColor(TrustGrade.newShop);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.storefront_outlined, size: 13, color: color),
+              const SizedBox(width: 4),
+              Text(
+                TrustCopy.grade(context, TrustGrade.newShop),
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     final color = _gradeColor(summary.grade);
     return DecoratedBox(

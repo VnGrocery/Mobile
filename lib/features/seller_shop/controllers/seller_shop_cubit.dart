@@ -67,17 +67,31 @@ class SellerShopCubit extends Cubit<SellerShopState> with CloseSafeEmit {
     required String name,
     required String description,
     required String address,
+    String phone = '',
+    String zalo = '',
+    String openHours = '',
+    double? latitude,
+    double? longitude,
     String changeReason = '',
     bool commentModeration = false,
   }) async {
     emit(state.copyWith(saving: true));
+    final trimmedReason = changeReason.trim();
+    final effectiveReason = trimmedReason.length >= 5
+        ? trimmedReason
+        : 'Cập nhật thông tin cửa hàng';
     try {
       final shop = await _repositories.shops.saveRemote(
         shopId: _shopId,
         name: name.trim(),
         description: description.trim(),
         address: address.trim(),
-        changeReason: changeReason.trim(),
+        phone: phone.trim(),
+        zalo: zalo.trim(),
+        openHours: openHours.trim(),
+        latitude: latitude,
+        longitude: longitude,
+        changeReason: effectiveReason,
         commentModeration: commentModeration,
       );
       _shopId = shop.id;

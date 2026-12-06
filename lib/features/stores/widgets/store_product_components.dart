@@ -85,12 +85,27 @@ class StoreProductItem extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          formatVnd(product.price),
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.priceRed,
-                            fontSize: 15,
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: formatVnd(product.price),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.priceRed,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              TextSpan(
+                                text:
+                                    '/${product.unit.trim().isEmpty ? 'kg' : product.unit.trim()}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         Text(

@@ -87,10 +87,10 @@
   "commonClose": "Close",
   "commonDate": "Date",
   "commonDecreaseQuantity": "Decrease quantity",
-  "cartTitle": "Checkout cart",
-  "cartClearTooltip": "Clear cart",
-  "cartEmptyBody": "Your cart is empty.\nAdd products to estimate totals and check vouchers.",
-  "cartExpiryNotice": "Items in the cart are kept for 24 hours for pricing and voucher checks.",
+  "cartTitle": "Shopping list",
+  "cartClearTooltip": "Clear list",
+  "cartEmptyBody": "Your shopping list is empty.\nAdd items by stall to estimate your market trip and check vouchers.",
+  "cartExpiryNotice": "Items in your shopping list are kept for 24 hours to estimate stall costs and check offers.",
   "cartGrandSubtotal": "Grand subtotal",
   "cartGrandDiscount": "Total voucher discount",
   "cartGrandTotal": "Estimated grand total",
@@ -107,7 +107,7 @@
   "cartShopSubtotal": "Subtotal",
   "cartShopDiscount": "Voucher discount",
   "cartShopTotal": "Remaining",
-  "cartBadgeTooltip": "Cart",
+  "cartBadgeTooltip": "Shopping list",
   "buyerCheckResultTitle": "Check result",
   "buyerCheckViewStore": "View store",
   "buyerCheckRetake": "Retake",
@@ -157,7 +157,7 @@
   "accountModeSwitchedSeller": "Switched to seller mode",
   "accountModeSwitchedBuyer": "Switched to buyer mode",
   "accountCurrentMode": "Current mode",
-  "accountSellerNotApproved": "Want to open a shop? Ask an administrator to approve this account as a seller.",
+  "accountSellerNotApproved": "Want to open a stall? Enable seller mode below to create your shop and publish transparent prices.",
   "accountSellerManagement": "Seller management",
   "accountBuyerActivity": "Buyer activity",
   "accountSettings": "Settings",
@@ -319,12 +319,35 @@
   "scannerSimulateAction": "Capture & analyse on device",
   "scannerCaptureAction": "Capture & send for checking",
   "scannerNeedsCodeHint": "Scan the code on the seller's tag first, then take a photo to compare against it.",
-  "scannerLocalAiFailed": "Could not analyse on this device. You can still scan a code and send a photo to be checked.",
+  "scannerLocalAiFailed": "Could not run the on-device AI model. Please retake a clearer photo or restart the app.",
   "scannerCaptureFailed": "Could not take the photo. Please try again.",
   "scannerStatusVerifying": "Checking counter location...",
   "scannerStatusReady": "Ready to verify product",
   "scannerOverlayVerifying": "Checking product...",
   "accountDarkMode": "Dark mode",
+  "accountLanguage": "Language",
+  "@accountLanguage": {
+    "description": "Label for the language selection setting."
+  },
+  "languageVietnamese": "Tiếng Việt",
+  "@languageVietnamese": {
+    "description": "Vietnamese language name."
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "English language name."
+  },
+  "languageSelect": "Select language",
+  "@languageSelect": {
+    "description": "Tooltip or header for language picker."
+  },
+  "languageChanged": "Language changed to {language}",
+  "@languageChanged": {
+    "description": "Confirmation when language changes.",
+    "placeholders": {
+      "language": {}
+    }
+  },
   "accountEditProfile": "Edit profile",
   "accountHelpAndSupport": "Help & support",
   "accountSaveProfileChanges": "Save changes",
@@ -401,7 +424,7 @@
   },
   "manualVoucherTitle": "Add manual voucher",
   "manualVoucherSaved": "Manual voucher added to wallet",
-  "manualVoucherNotice": "Manual vouchers are details you enter yourself for storage and use at checkout. This content has not been verified by the store, so you are responsible for usage conditions.",
+  "manualVoucherNotice": "Manual vouchers are details you enter yourself to save and use directly at the stall. This content has not been verified by the store, so please confirm usage conditions at the counter.",
   "manualVoucherShopLabel": "Applicable store",
   "manualVoucherScanQr": "Scan QR",
   "manualVoucherScanBarcode": "Scan barcode",
@@ -450,7 +473,7 @@
       "productName": {}
     }
   },
-  "productDetailAddToCart": "Add to cart",
+  "productDetailAddToCart": "Add to list",
   "productDetailCounterImage": "Counter image",
   "productDetailPricePerKg": "Price: {price} /kg",
   "@productDetailPricePerKg": {
@@ -540,7 +563,7 @@
   "scoreBadgeLabel": "Score",
   "voucherManualBadge": "Manual",
   "voucherUseTitle": "Use voucher",
-  "voucherManualUseWarning": "This voucher information was entered manually and has not been verified by the store. Please re-check the conditions at checkout before using it.",
+  "voucherManualUseWarning": "This voucher information was entered manually and has not been verified by the store. Please re-check the conditions at the stall before using it.",
   "voucherUsed": "Voucher used",
   "voucherMarkUsed": "Mark as used",
   "voucherViewStore": "View applicable store",
@@ -554,7 +577,7 @@
       "shopName": {}
     }
   },
-  "voucherRuleMinSpend": "Orders from {amount}",
+  "voucherRuleMinSpend": "Spend from {amount}",
   "@voucherRuleMinSpend": {
     "placeholders": {
       "amount": {}
@@ -915,14 +938,14 @@
   "freshnessReportSelfReportedNote": "Buyer self-reported. This is your impression, not an inspection result.",
   "freshnessModeTitle": "How should this be scored?",
   "freshnessModeManual": "I score it myself",
-  "freshnessModeManualHint": "You set the number. The server queues the photo and an AI pass re-scores it before anything is anchored.",
+  "freshnessModeManualHint": "You set the number. Manual reports wait for admin review before being anchored on the blockchain.",
   "freshnessModeDevice": "Let the AI on this phone score it",
-  "freshnessModeDeviceHint": "The model runs here, then the server checks its answer against its own pass before anchoring.",
+  "freshnessModeDeviceHint": "The ONNX model runs directly on your phone with zero server AI; verified scores are anchored to the blockchain.",
   "freshnessModeDeviceRunning": "Scoring on this phone...",
-  "freshnessModeDeviceUnavailable": "The model on this phone could not run, so nothing was scored here. Score it yourself and the server will still re-check it.",
+  "freshnessModeDeviceUnavailable": "The on-device AI model could not run, so nothing was scored automatically. You can still score it yourself for review.",
   "freshnessModeDeviceNotFood": "The model does not see produce or meat in this photo, so it did not score it. Take it again, or score it yourself.",
   "freshnessModeDeviceTooFar": "The produce fills too little of the frame for the model to judge. Move closer and take it again, or score it yourself.",
-  "freshnessReportDeviceScored": "Scored on this phone. The server re-checks it before anchoring; you can still change the number.",
+  "freshnessReportDeviceScored": "Scored by the on-device ONNX model. You can still adjust the score before submitting and anchoring on chain.",
   "freshnessReportDeviceConfidence": "Model confidence {percent}%",
   "@freshnessReportDeviceConfidence": {
     "placeholders": {
@@ -1183,7 +1206,7 @@
   "@qrLabelBackHome": {
     "description": "App copy."
   },
-  "homeAddToCart": "Add to cart",
+  "homeAddToCart": "Add to list",
   "@homeAddToCart": {
     "description": "App copy."
   },
@@ -1695,8 +1718,8 @@
   "sellerShopSetupExit": "Exit, back to buyer",
   "sellerOnboardingTitle1": "Create your own shop",
   "sellerOnboardingBody1": "Set a name, description, and address so buyers can find you.",
-  "sellerOnboardingTitle2": "List products, manage orders",
-  "sellerOnboardingBody2": "Add products, track orders, and chat with buyers right in the app.",
+  "sellerOnboardingTitle2": "List products & transparent prices",
+  "sellerOnboardingBody2": "Update unit prices, real counter photos, and printable crate QR labels so shoppers verify freshness.",
   "sellerOnboardingTitle3": "Build trust",
   "sellerOnboardingBody3": "Reply to comments and keep your trust score healthy for smoother sales.",
   "sellerDashboardFailedTitle": "Could not load the shop figures",
@@ -1723,7 +1746,7 @@
       }
     }
   },
-  "homeOfferMinSpend": "Orders from {value}",
+  "homeOfferMinSpend": "Spend from {value}",
   "@homeOfferMinSpend": {
     "placeholders": {
       "value": {
@@ -1767,7 +1790,7 @@
   "@myChecksPendingBadge": {
     "description": "Badge on a check whose photo the server AI has not scored yet."
   },
-  "myChecksPendingBody": "Photo saved, not yet scored by AI. Does not count towards the shop's score.",
+  "myChecksPendingBody": "Photo saved and awaiting review. Does not count towards the shop's score yet.",
   "@myChecksPendingBody": {
     "description": "Explains what an unscored check does and does not mean."
   },
@@ -1787,7 +1810,7 @@
   "@myCheckDetailCheckedAt": {
     "description": "Label for when the check was made."
   },
-  "trustReasonAwaitingAiReview": "The server AI has not scored this photo yet",
+  "trustReasonAwaitingAiReview": "This check photo is awaiting review",
   "@trustReasonAwaitingAiReview": {
     "description": "Reason code awaiting_ai_review."
   },
@@ -1856,7 +1879,7 @@
   "voucherFieldTitle": "Offer name",
   "voucherFieldDiscount": "Discount",
   "voucherFieldPercent": "Discount as a percentage",
-  "voucherFieldMinSpend": "Minimum order (đ)",
+  "voucherFieldMinSpend": "Minimum spend (đ)",
   "voucherFieldQuantity": "Quantity",
   "voucherFieldQuantityHint": "Leave blank for no limit",
   "voucherFieldExpiry": "Valid until",

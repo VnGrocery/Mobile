@@ -117,12 +117,42 @@ class HomeState {
   static const spotlightCount = 6;
 
   /// Every product the server ranked, best first.
-  List<RecommendedProduct> get rankedProducts =>
-      recommendations?.products ?? const [];
+  ///
+  /// Falls back to the loaded catalogue whenever recommendations are absent or
+  /// empty (for instance while browsing as a guest or when the server was
+  /// unreachable on the suggestion pass), so the home screen never presents an
+  /// empty grid while products are already in hand.
+  List<RecommendedProduct> get rankedProducts {
+    final suggested = recommendations?.products ?? const [];
+    if (suggested.isNotEmpty) return suggested;
+    if (products.isEmpty) return const [];
+    final shopNames = {for (final shop in shops) shop.id: shop.name};
+    return products
+        .where((p) {
+          final st = p.status.toLowerCase();
+          return st == 'published' || st == 'active';
+        })
+        .map(
+          (p) => RecommendedProduct(
+            productId: p.id,
+            shopId: p.shopId,
+            shopName: shopNames[p.shopId] ?? '',
+            name: p.name,
+            category: p.category,
+            price: p.price.toDouble(),
+            unit: p.unit,
+            imageUrls: p.imageUrls,
+          ),
+        )
+        .toList();
+  }
 
-  /// The spotlight row: the strongest few, shown horizontally.
+  /// The spotlight row: the strongest few, shown horizontally only when there
+  /// are enough items to also populate the main grid beneath it.
   List<RecommendedProduct> get spotlightProducts =>
-      rankedProducts.take(spotlightCount).toList();
+      rankedProducts.length > spotlightCount
+      ? rankedProducts.take(spotlightCount).toList()
+      : const [];
 
   /// The grid under it. Filtering collapses the split - once the reader has
   /// narrowed the catalogue, a "most wanted" row carved off the top of their
@@ -131,7 +161,7 @@ class HomeState {
     final needle = query.trim().toLowerCase();
     final filtering =
         needle.isNotEmpty || (category != null && category.isNotEmpty);
-    final source = filtering
+    final source = (filtering || rankedProducts.length <= spotlightCount)
         ? rankedProducts
         : rankedProducts.skip(spotlightCount);
     return source.where((product) {

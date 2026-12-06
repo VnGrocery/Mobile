@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import 'package:vngrocery/core/utils/media_url.dart';
 import 'package:vngrocery/data/models.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/theme/app_colors.dart';
@@ -89,7 +90,8 @@ class _ClipTileState extends State<_ClipTile> {
       _loading = true;
       _failed = false;
     });
-    final next = VideoPlayerController.networkUrl(Uri.parse(widget.clip.url));
+    final resolvedUrl = resolveMediaUrl(widget.clip.url) ?? widget.clip.url;
+    final next = VideoPlayerController.networkUrl(Uri.parse(resolvedUrl));
     try {
       await next.initialize();
       // The tile can be gone by the time a slow clip finishes loading, and a

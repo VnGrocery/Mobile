@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'l10n/app_localizations.dart';
+import 'l10n/locale_controller.dart';
 
 import 'core/storage/hive_storage_service.dart';
 import 'features/account/controllers/session_cubit.dart';
@@ -26,6 +27,7 @@ import 'data/session.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await HiveStorageService.init();
+  LocaleController.instance.init();
   await SessionManager.instance.restore();
   final apiClient = ApiClient(
     baseUrl: ApiClient.defaultBaseUrl,
@@ -62,41 +64,39 @@ class VnGroceryApp extends StatelessWidget {
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ThemeController.instance.mode,
       builder: (context, themeMode, _) {
-        return MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (_) => SessionCubit()),
-            BlocProvider(create: (_) => CartBloc()..add(const CartStarted())),
-          ],
-          child: MaterialApp(
-            onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: AppLocalizations.supportedLocales,
-            // Vietnamese regardless of the device language. Around 140
-            // user-facing strings are still hardcoded in Vietnamese, so
-            // following the device locale produced screens with English
-            // headings above Vietnamese body text.
-            locale: const Locale('vi'),
-            debugShowCheckedModeBanner: false,
-            theme: AppTheme.light,
-            darkTheme: AppTheme.dark,
-            themeMode: themeMode,
-            builder: (context, child) =>
-                _AppBackdrop(child: child ?? const SizedBox()),
-            scrollBehavior: const _AppScrollBehavior(),
-            initialRoute: Routes.splash,
-            // Read at generate time, not build time: a screen that signs in
-            // and navigates in the same microtask would otherwise be routed by
-            // the session captured before the login, and bounced back to auth.
-            onGenerateRoute: (settings) => Routes.onGenerateRoute(
-              settings,
-              session: SessionState.fromManager(SessionManager.instance),
-            ),
-          ),
+        return ValueListenableBuilder<Locale>(
+          valueListenable: LocaleController.instance.locale,
+          builder: (context, locale, _) {
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider(create: (_) => SessionCubit()),
+                BlocProvider(create: (_) => CartBloc()..add(const CartStarted())),
+              ],
+              child: MaterialApp(
+                onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+                localizationsDelegates: const [
+                  AppLocalizations.delegate,
+                  GlobalMaterialLocalizations.delegate,
+                  GlobalWidgetsLocalizations.delegate,
+                  GlobalCupertinoLocalizations.delegate,
+                ],
+                supportedLocales: AppLocalizations.supportedLocales,
+                locale: locale,
+                debugShowCheckedModeBanner: false,
+                theme: AppTheme.light,
+                darkTheme: AppTheme.dark,
+                themeMode: themeMode,
+                builder: (context, child) =>
+                    _AppBackdrop(child: child ?? const SizedBox()),
+                scrollBehavior: const _AppScrollBehavior(),
+                initialRoute: Routes.splash,
+                onGenerateRoute: (settings) => Routes.onGenerateRoute(
+                  settings,
+                  session: SessionState.fromManager(SessionManager.instance),
+                ),
+              ),
+            );
+          },
         );
       },
     );

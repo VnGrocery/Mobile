@@ -30,6 +30,7 @@ class SellerCreateProductCubit extends Cubit<SellerCreateProductState>
              ? SellerCreateProductState.initial()
              : SellerCreateProductState(
                  category: existing.category,
+                 unit: existing.unit.trim().isEmpty ? 'kg' : existing.unit.trim(),
                  imageSelected: existing.imageUrls.isNotEmpty,
                ),
        );
@@ -38,6 +39,10 @@ class SellerCreateProductCubit extends Cubit<SellerCreateProductState>
 
   void setCategory(String category) {
     emit(state.copyWith(category: category, saved: false));
+  }
+
+  void setUnit(String unit) {
+    emit(state.copyWith(unit: unit, saved: false));
   }
 
   /// The spec table and the description, as the form currently holds them.
@@ -163,11 +168,12 @@ class SellerCreateProductCubit extends Cubit<SellerCreateProductState>
       name: name.trim(),
       description: description.trim(),
       category: state.category,
-      freshnessScore: current?.freshnessScore ?? 8,
+      freshnessScore: current?.freshnessScore ?? 0,
       freshnessNote:
           current?.freshnessNote ??
           SellerProductPresenter.freshnessNote(state.imageSelected, l10n),
       price: SellerProductPresenter.parsePrice(price),
+      unit: state.unit,
       tags: SellerProductPresenter.parseTags(tags),
       specs: _specs,
       descBlocks: _descBlocks,
@@ -176,8 +182,8 @@ class SellerCreateProductCubit extends Cubit<SellerCreateProductState>
       certifications: _certifications,
       videos: _videos,
       audios: _audios,
-      // A photo that was not re-taken keeps the one already on the listing.
-      imageUrls: imageUrls.isEmpty && photo == null
+      // Preserve existing photos unless a replacement upload actually succeeded.
+      imageUrls: imageUrls.isEmpty
           ? (current?.imageUrls ?? const [])
           : imageUrls,
       // Draft products are invisible to buyers: the server only exposes
@@ -187,10 +193,16 @@ class SellerCreateProductCubit extends Cubit<SellerCreateProductState>
       status: current?.status ?? 'published',
     );
     try {
+      final trimmedReason = changeReason.trim();
+      final effectiveReason = current == null
+          ? ''
+          : (trimmedReason.length >= 5
+                ? trimmedReason
+                : 'Cập nhật giá và thông tin sản phẩm');
       final savedProduct = await _repositories.products.saveRemote(
         product,
         create: current == null,
-        changeReason: changeReason,
+        changeReason: effectiveReason,
       );
       emit(
         state.copyWith(saving: false, saved: true, imageFailed: imageFailed),

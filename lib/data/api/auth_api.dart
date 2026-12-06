@@ -97,4 +97,7 @@ class AuthApi {
         '/v1/auth/password/reset',
         body: {'resetToken': resetToken, 'newPassword': newPassword},
       );
+
+  Future<AuthSession> becomeSeller() async =>
+      AuthSession.fromJson(await _client.post('/v1/me/become-seller'));
 }

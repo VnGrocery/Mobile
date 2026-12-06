@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:vngrocery/core/widgets/language_dropdown_button.dart';
 
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/theme/app_colors.dart';
@@ -64,6 +65,27 @@ class AccountMenuItem extends StatelessWidget {
                 Expanded(
                   child: Text(label, style: const TextStyle(fontSize: 15)),
                 ),
+                if (badge.trim().isNotEmpty) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primaryGreen,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      badge,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 Icon(Icons.chevron_right, color: palette.textTertiary),
               ],
             ),
@@ -118,6 +140,40 @@ class AccountSwitchItem extends StatelessWidget {
     );
   }
 }
+class AccountLanguageItem extends StatelessWidget {
+  const AccountLanguageItem({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      child: Card(
+        color: scheme.surfaceContainerHighest,
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Icon(Icons.language, color: context.palette.textSecondary, size: 22),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Text(
+                  l10n.accountLanguage,
+                  style: const TextStyle(fontSize: 15),
+                ),
+              ),
+              const LanguageDropdownButton(compact: true),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 
 class AccountLogoutButton extends StatelessWidget {
   final VoidCallback onTap;

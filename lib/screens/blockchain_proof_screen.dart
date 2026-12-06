@@ -229,7 +229,8 @@ class _ProofRow extends StatelessWidget {
             Text(
               shown,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: copyable ? 12 : 13,
+                fontFamily: copyable ? 'monospace' : null,
                 fontWeight: FontWeight.w600,
                 color: valueColor,
               ),

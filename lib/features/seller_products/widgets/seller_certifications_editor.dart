@@ -1,7 +1,14 @@
+import 'dart:typed_data';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
+import 'package:vngrocery/core/ui/app_feedback.dart';
+import 'package:vngrocery/core/utils/media_url.dart';
 import 'package:vngrocery/data/models.dart';
+import 'package:vngrocery/data/repositories.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
+import 'package:vngrocery/screens/camera_capture_screen.dart';
 import 'package:vngrocery/theme/app_palette.dart';
 import 'package:vngrocery/utils/format.dart';
 
@@ -133,6 +140,54 @@ class _CertCard extends StatefulWidget {
 }
 
 class _CertCardState extends State<_CertCard> {
+  bool _uploadingDoc = false;
+
+  Future<void> _pickDocumentPhoto() async {
+    if (_uploadingDoc) return;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    final photo = await Navigator.push<Uint8List>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CameraCaptureScreen(
+          hint: isEn
+              ? 'Take a clear photo of your certificate document'
+              : 'Chụp rõ ảnh giấy chứng nhận (VietGAP, OCOP...)',
+        ),
+      ),
+    );
+    if (photo == null || !mounted) return;
+    final remote = AppRepositories.instance.products.remote;
+    if (remote == null) return;
+    setState(() => _uploadingDoc = true);
+    try {
+      final url = await remote.uploadImage(photo);
+      if (!mounted) return;
+      if (url != null && url.isNotEmpty) {
+        setState(() => widget.row.documentUrl = url);
+        widget.onChanged();
+        AppFeedback.showSnackBar(
+          context,
+          isEn ? 'Certificate photo attached' : 'Đã đính kèm ảnh chứng nhận',
+        );
+      } else {
+        AppFeedback.showSnackBar(
+          context,
+          isEn ? 'Photo upload failed' : 'Không tải được ảnh chứng nhận',
+          icon: Icons.error_outline,
+        );
+      }
+    } catch (_) {
+      if (!mounted) return;
+      AppFeedback.showSnackBar(
+        context,
+        isEn ? 'Photo upload failed' : 'Không tải được ảnh chứng nhận',
+        icon: Icons.error_outline,
+      );
+    } finally {
+      if (mounted) setState(() => _uploadingDoc = false);
+    }
+  }
+
   Future<void> _pickExpiry() async {
     final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
@@ -268,16 +323,54 @@ class _CertCardState extends State<_CertCard> {
           const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: _pickExpiry,
-              icon: const Icon(Icons.event, size: 20),
-              label: Text(
-                row.expiresAt == null
-                    ? l10n.sellerCertsExpiryLabel
-                    : formatDateTime(row.expiresAt!),
-              ),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                TextButton.icon(
+                  onPressed: _pickExpiry,
+                  icon: const Icon(Icons.event, size: 20),
+                  label: Text(
+                    row.expiresAt == null
+                        ? l10n.sellerCertsExpiryLabel
+                        : formatDateTime(row.expiresAt!),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _uploadingDoc ? null : _pickDocumentPhoto,
+                  icon: _uploadingDoc
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.photo_camera_outlined, size: 20),
+                  label: Text(
+                    row.documentUrl.isNotEmpty
+                        ? (Localizations.localeOf(context).languageCode == 'en'
+                              ? 'Replace photo'
+                              : 'Đổi ảnh chứng nhận')
+                        : (Localizations.localeOf(context).languageCode == 'en'
+                              ? 'Attach certificate photo'
+                              : 'Chụp ảnh chứng nhận'),
+                  ),
+                ),
+              ],
             ),
           ),
+          if (resolveMediaUrl(row.documentUrl) case final previewUrl?) ...[
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: CachedNetworkImage(
+                imageUrl: previewUrl,
+                height: 110,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorWidget: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          ],
           if (row.status.isNotEmpty &&
               row.status != Certification.statusPending)
             Text(
@@ -299,7 +392,7 @@ class _CertRow {
   int stars;
   DateTime? issuedAt;
   DateTime? expiresAt;
-  final String documentUrl;
+  String documentUrl;
   final TextEditingController name;
   final TextEditingController issuer;
   final TextEditingController number;

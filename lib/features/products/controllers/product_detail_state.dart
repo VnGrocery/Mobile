@@ -25,6 +25,9 @@ class ProductDetailState {
   /// loads or when the server could not produce one.
   final ProductHistory? history;
 
+  final bool loading;
+  final bool loadFailed;
+
   const ProductDetailState({
     this.product,
     this.proof,
@@ -32,6 +35,8 @@ class ProductDetailState {
     this.historyFailed = false,
     this.shop,
     this.history,
+    this.loading = true,
+    this.loadFailed = false,
   });
 
   bool get hasProduct => product != null;
@@ -47,6 +52,8 @@ class ProductDetailState {
     bool? historyFailed,
     Shop? shop,
     ProductHistory? history,
+    bool? loading,
+    bool? loadFailed,
   }) {
     return ProductDetailState(
       product: product ?? this.product,
@@ -55,6 +62,8 @@ class ProductDetailState {
       historyFailed: historyFailed ?? this.historyFailed,
       shop: shop ?? this.shop,
       history: history ?? this.history,
+      loading: loading ?? this.loading,
+      loadFailed: loadFailed ?? this.loadFailed,
     );
   }
 }

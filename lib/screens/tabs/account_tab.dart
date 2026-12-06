@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:vngrocery/core/ui/app_feedback.dart';
+import 'package:vngrocery/data/session.dart';
 import 'package:vngrocery/features/account/controllers/session_cubit.dart';
 import 'package:vngrocery/features/account/widgets/account_components.dart';
+import 'package:vngrocery/features/cart/controllers/cart_bloc.dart';
+import 'package:vngrocery/features/cart/controllers/cart_event.dart';
 import 'package:vngrocery/features/notifications/controllers/notifications_cubit.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
 import 'package:vngrocery/routes/app_routes.dart';
@@ -22,9 +25,19 @@ class AccountTab extends StatefulWidget {
 }
 
 class _AccountTabState extends State<AccountTab> {
-  /// Loaded once when the tab opens, for the unread count on the row. The
-  /// screen behind it loads its own list; this only needs the number.
-  late final NotificationsCubit _notifications = NotificationsCubit()..load();
+  /// Loaded only when signed in: a guest has no inbox and should not trigger
+  /// unauthenticated 401s on cold start.
+  late final NotificationsCubit _notifications = NotificationsCubit();
+  bool _loadedNotifications = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (SessionManager.instance.isLoggedIn) {
+      _loadedNotifications = true;
+      _notifications.load();
+    }
+  }
 
   @override
   void dispose() {
@@ -32,10 +45,44 @@ class _AccountTabState extends State<AccountTab> {
     super.dispose();
   }
 
+  bool _upgradingToSeller = false;
+
   void _selectTab(int index) => widget.onSelectTab?.call(index);
+
+  Future<void> _becomeSeller(BuildContext context) async {
+    if (_upgradingToSeller) return;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    setState(() => _upgradingToSeller = true);
+    try {
+      await context.read<SessionCubit>().becomeSeller();
+      if (!context.mounted) return;
+      AppFeedback.showSnackBar(
+        context,
+        isEn
+            ? 'Seller mode unlocked! Set up your stall now.'
+            : 'Đã mở quyền bán hàng! Hãy thiết lập thông tin sạp của bạn.',
+      );
+      await Navigator.pushNamed(context, Routes.sellerShop);
+    } catch (_) {
+      if (!context.mounted) return;
+      AppFeedback.showSnackBar(
+        context,
+        isEn
+            ? 'Could not activate seller mode. Please try again.'
+            : 'Chưa thể mở sạp lúc này. Vui lòng thử lại.',
+        icon: Icons.error_outline,
+      );
+    } finally {
+      if (mounted) setState(() => _upgradingToSeller = false);
+    }
+  }
 
   Future<void> _editProfile(BuildContext context) async {
     final session = context.read<SessionCubit>().state;
+    if (!session.isLoggedIn) {
+      Navigator.pushNamed(context, Routes.auth);
+      return;
+    }
     final saved = await showAccountEditProfileSheet(
       context,
       initialName: session.displayName,
@@ -60,6 +107,11 @@ class _AccountTabState extends State<AccountTab> {
   }
 
   Future<void> _logout(BuildContext context) async {
+    final session = context.read<SessionCubit>().state;
+    if (!session.isLoggedIn) {
+      Navigator.pushNamed(context, Routes.auth);
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
@@ -84,6 +136,11 @@ class _AccountTabState extends State<AccountTab> {
       ),
     );
     if (ok == true && context.mounted) {
+      try {
+        context.read<CartBloc>().add(const CartCleared());
+      } catch (_) {
+        // Widget tests may mount AccountTab without a CartBloc ancestor.
+      }
       await context.read<SessionCubit>().logoutRemote();
       if (!context.mounted) return;
       Navigator.pushNamedAndRemoveUntil(context, Routes.auth, (r) => false);
@@ -106,6 +163,12 @@ class _AccountTabState extends State<AccountTab> {
     final l10n = AppLocalizations.of(context);
     final session = context.watch<SessionCubit>().state;
     final isSeller = session.isSeller;
+    if (session.isLoggedIn && !_loadedNotifications) {
+      _loadedNotifications = true;
+      _notifications.load();
+    } else if (!session.isLoggedIn && _loadedNotifications) {
+      _loadedNotifications = false;
+    }
 
     return Scaffold(
       backgroundColor: context.palette.appBackground,
@@ -118,13 +181,20 @@ class _AccountTabState extends State<AccountTab> {
       body: ListView(
         padding: EdgeInsets.only(bottom: widget.bottomContentInset),
         children: [
-          AccountProfileSummary(
-            displayName: session.displayName,
-            email: session.email,
-            isSeller: isSeller,
-            canSell: session.canSell,
-            onSellerModeChanged: _switchSellerMode,
-          ),
+          if (!session.isLoggedIn)
+            _GuestSignInCard(
+              onSignIn: () => Navigator.pushNamed(context, Routes.auth),
+            )
+          else
+            AccountProfileSummary(
+              displayName: session.displayName,
+              email: session.email,
+              isSeller: isSeller,
+              canSell: session.canSell,
+              onSellerModeChanged: _switchSellerMode,
+              upgradingToSeller: _upgradingToSeller,
+              onBecomeSeller: () => _becomeSeller(context),
+            ),
           AccountSectionLabel(l10n.accountCurrentMode),
           AccountModeCard(isSeller: isSeller),
           if (isSeller) ...[
@@ -191,6 +261,7 @@ class _AccountTabState extends State<AccountTab> {
               onChanged: ThemeController.instance.setDark,
             ),
           ),
+          const AccountLanguageItem(),
           AccountMenuItem(
             icon: Icons.edit,
             label: l10n.accountEditProfile,
@@ -212,6 +283,84 @@ class _AccountTabState extends State<AccountTab> {
           ),
           const SizedBox(height: 40),
         ],
+      ),
+    );
+  }
+}
+
+class _GuestSignInCard extends StatelessWidget {
+  final VoidCallback onSignIn;
+
+  const _GuestSignInCard({required this.onSignIn});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final isEn = Localizations.localeOf(context).languageCode == 'en';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          color: palette.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: palette.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: palette.positiveBg,
+                  child: Icon(
+                    Icons.person_outline,
+                    color: palette.greenInk,
+                    size: 24,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isEn ? 'Browsing as guest' : 'Đang xem ở chế độ khách',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        isEn
+                            ? 'Sign in to save checks, leave reviews, or open your own market stall.'
+                            : 'Đăng nhập để lưu lượt kiểm tra, đánh giá sạp hoặc đăng ký mở sạp bán hàng.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.35,
+                          color: palette.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onSignIn,
+                icon: const Icon(Icons.login, size: 18),
+                label: Text(
+                  isEn ? 'Sign in / Create account' : 'Đăng nhập / Tạo tài khoản',
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -4,12 +4,14 @@ import 'package:vngrocery/features/cart/models/cart_item.dart';
 class CartState {
   final List<CartItem> items;
   final Map<String, Voucher> appliedVouchersByShop;
+  final Map<String, String> voucherErrorsByShop;
   final Map<String, Shop> shopsById;
   final bool isRestored;
 
   const CartState({
     required this.items,
     this.appliedVouchersByShop = const {},
+    this.voucherErrorsByShop = const {},
     this.shopsById = const {},
     this.isRestored = false,
   });
@@ -17,6 +19,7 @@ class CartState {
   const CartState.initial()
     : items = const [],
       appliedVouchersByShop = const {},
+      voucherErrorsByShop = const {},
       shopsById = const {},
       isRestored = false;
 
@@ -54,14 +57,24 @@ class CartState {
         (entry) => validShopIds.contains(entry.key),
       ),
     );
+    final errors = Map<String, String>.fromEntries(
+      voucherErrorsByShop.entries.where(
+        (entry) => validShopIds.contains(entry.key),
+      ),
+    );
     final shops = Map<String, Shop>.fromEntries(
       shopsById.entries.where((entry) => validShopIds.contains(entry.key)),
     );
     if (vouchers.length == appliedVouchersByShop.length &&
+        errors.length == voucherErrorsByShop.length &&
         shops.length == shopsById.length) {
       return this;
     }
-    return copyWith(appliedVouchersByShop: vouchers, shopsById: shops);
+    return copyWith(
+      appliedVouchersByShop: vouchers,
+      voucherErrorsByShop: errors,
+      shopsById: shops,
+    );
   }
 
   bool get hasMissingShopData =>
@@ -120,6 +133,7 @@ class CartState {
   CartState copyWith({
     List<CartItem>? items,
     Map<String, Voucher>? appliedVouchersByShop,
+    Map<String, String>? voucherErrorsByShop,
     Map<String, Shop>? shopsById,
     bool? isRestored,
   }) {
@@ -127,6 +141,7 @@ class CartState {
       items: items ?? this.items,
       appliedVouchersByShop:
           appliedVouchersByShop ?? this.appliedVouchersByShop,
+      voucherErrorsByShop: voucherErrorsByShop ?? this.voucherErrorsByShop,
       shopsById: shopsById ?? this.shopsById,
       isRestored: isRestored ?? this.isRestored,
     );

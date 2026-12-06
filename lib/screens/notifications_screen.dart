@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:vngrocery/data/models.dart';
+import 'package:vngrocery/data/repositories.dart';
 import 'package:vngrocery/features/activity/activity_copy.dart';
 import 'package:vngrocery/features/notifications/controllers/notifications_cubit.dart';
 import 'package:vngrocery/features/seller_shop/widgets/seller_empty_state.dart';
 import 'package:vngrocery/l10n/app_localizations.dart';
+import 'package:vngrocery/routes/app_routes.dart';
 import 'package:vngrocery/theme/app_colors.dart';
 import 'package:vngrocery/theme/app_palette.dart';
 import 'package:vngrocery/utils/format.dart';
@@ -103,9 +105,61 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, index) => _NotificationRow(
         notification: state.items[index],
-        onTap: () => _cubit.markRead(state.items[index]),
+        onTap: () => _openNotification(state.items[index]),
       ),
     );
+  }
+
+  Future<void> _openNotification(AppNotification item) async {
+    await _cubit.markRead(item);
+    if (!mounted) return;
+    final type = item.resourceType.trim().toLowerCase();
+    final id = item.resourceId.trim();
+    if (id.isEmpty) return;
+
+    if (type == 'shop') {
+      await Navigator.pushNamed(
+        context,
+        Routes.storeDetail,
+        arguments: StoreDetailArgs(id),
+      );
+      return;
+    }
+    if (type == 'product' || type == 'certification') {
+      final product = AppRepositories.instance.products.byIdOrNull(id);
+      if (product != null) {
+        await Navigator.pushNamed(
+          context,
+          Routes.productDetail,
+          arguments: ProductDetailArgs(
+            shopId: product.shopId,
+            productId: product.id,
+          ),
+        );
+        return;
+      }
+      await Navigator.pushNamed(context, Routes.activityHistory);
+      return;
+    }
+    if (type == 'product_freshness_report' || type == 'buyer_check') {
+      await Navigator.pushNamed(context, Routes.myChecks);
+      return;
+    }
+    if (type == 'product_comment' || type == 'comment') {
+      final product = AppRepositories.instance.products.byIdOrNull(id);
+      if (product != null) {
+        await Navigator.pushNamed(
+          context,
+          Routes.productDetail,
+          arguments: ProductDetailArgs(
+            shopId: product.shopId,
+            productId: product.id,
+          ),
+        );
+        return;
+      }
+      await Navigator.pushNamed(context, Routes.activityHistory);
+    }
   }
 }
 
