@@ -1,0 +1,43 @@
+{
+  "architecture": "mobilenet_v3_large",
+  "produce": "orange",
+  "classes": [
+    "fresh",
+    "rotten"
+  ],
+  "input_name": "images",
+  "output_name": "logits",
+  "input_shape": [
+    1,
+    3,
+    224,
+    224
+  ],
+  "output_shape": [
+    1,
+    2
+  ],
+  "opset": 17,
+  "source_checkpoint": "C:\\Project\\VneCheck_YoLo\\runs\\classification\\mobilenet_v3_large\\orange\\best.pt",
+  "onnx": "C:\\Project\\VneCheck_YoLo\\runs\\classification\\mobilenet_v3_large\\orange\\orange_mobilenet_v3_large.onnx",
+  "normalization_mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "normalization_std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "contrast_enhancement": 1.2,
+  "sharpen_factor": 1.3,
+  "padding_rgb": [
+    114,
+    114,
+    114
+  ],
+  "validation_macro_f1": 0.9921721217669948,
+  "checkpoint_epoch": 27,
+  "training_max_epochs": 30
+}

@@ -339,7 +339,11 @@ class _ScannerScreenState extends State<ScannerScreen> {
     final label = result.freshness == 'FRESH'
         ? l10n.freshnessCategoryFresh
         : l10n.freshnessCategorySpoiled;
-    return '$label · ${result.score.toStringAsFixed(1)}/10\n'
+    final produce = result.detectedProduce;
+    final prefix = produce == null
+        ? label
+        : '${produceDisplayName(produce, languageCode: l10n.localeName)} · $label';
+    return '$prefix · ${result.score.toStringAsFixed(1)}/10\n'
         '${l10n.scannerConfidenceValue((result.confidence * 100).toStringAsFixed(1))}';
   }
 

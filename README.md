@@ -71,7 +71,10 @@
 
 ## Cài đặt và chạy
 
+Các tệp trọng số ONNX 2 tầng (`YOLO11l` + 10 mô hình `MobileNetV3-Large`) được lưu trên GitHub Releases thay vì đưa trực tiếp vào Git. Chạy script sau để tải và kiểm tra mã băm SHA-256 vào `assets/models/` trước khi build (nếu chạy `flutter run` khi chưa tải sẵn, app cũng tự động tải và cache mô hình cần thiết từ Release):
+
 ```bash
+./tool/fetch_models.sh
 flutter pub get
 flutter gen-l10n # hoặc sinh qua flutter pub get khi flutter.generate=true
 flutter analyze

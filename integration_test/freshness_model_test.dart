@@ -4,39 +4,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:vngrocery/core/services/freshness_model.dart';
 
-/// Runs the on-device model for real, which the unit tests cannot.
-///
-/// They feed [regionScores] synthetic logits, so they would still pass if the
-/// graph were missing, its weights absent or its input renamed - which is the
-/// exact failure the router and expert models shipped with for months. This
-/// one loads the asset, runs onnxruntime and reads the output back.
+/// Runs the two-stage on-device YOLO11l + MobileNetV3-Large ONNX pipeline for
+/// real on bundled device assets.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('the bundled model loads and scores a photo', (tester) async {
-    final photo = await rootBundle.load('assets/images/carrots.png');
+  testWidgets('the two-stage ONNX pipeline detects and scores produce on device', (
+    tester,
+  ) async {
     final model = await FreshnessModel.load();
 
-    final result = await model.score(photo.buffer.asUint8List());
+    final carrotsPhoto = await rootBundle.load('assets/images/carrots.png');
+    final carrotsResult = await model.score(carrotsPhoto.buffer.asUint8List());
 
-    // The full frame plus the 3x3 grid, so the batch dimension survived the
-    // export: a graph fixed at one image would come back with a single row.
-    expect(result.regions, hasLength(10));
-    expect(result.regions.first.name, 'full');
-    for (final region in result.regions) {
-      if (region.score == null) continue;
-      expect(region.score, inInclusiveRange(1, 10));
-      expect(region.notFood, inInclusiveRange(0, 1));
-    }
-    expect(result.elapsed, greaterThan(Duration.zero));
+    expect(carrotsResult.isFood, isTrue);
+    expect(carrotsResult.tooFar, isFalse);
+    expect(carrotsResult.detectedProduce, 'carrot');
+    expect(carrotsResult.detections, isNotEmpty);
+    expect(carrotsResult.score, inInclusiveRange(1.0, 10.0));
+    expect(carrotsResult.confidence, inInclusiveRange(0.0, 1.0));
+    expect(carrotsResult.elapsed, greaterThan(Duration.zero));
 
-    // Printed rather than asserted: what a drawn packshot scores is not a
-    // promise, but it is the number to look at when a verdict seems off.
     debugPrint(
-      'freshness: ${result.freshness} ${result.score.toStringAsFixed(2)}/10 '
-      'food views ${result.foodViews}/10 '
-      'notFood ${(result.notFood * 100).toStringAsFixed(1)}% '
-      'in ${result.elapsed.inMilliseconds} ms',
+      'carrots -> produce=${carrotsResult.detectedProduce} '
+      'freshness=${carrotsResult.freshness} '
+      'score=${carrotsResult.score.toStringAsFixed(2)}/10 '
+      'detections=${carrotsResult.detections.length} '
+      'in ${carrotsResult.elapsed.inMilliseconds} ms',
     );
+
+    final nonFoodPhoto = await rootBundle.load('assets/images/app_logo.png');
+    final nonFoodResult = await model.score(nonFoodPhoto.buffer.asUint8List());
+    expect(nonFoodResult.isFood, isFalse);
+    expect(nonFoodResult.freshness, 'NOT_FOOD');
   });
 }

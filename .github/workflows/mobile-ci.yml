@@ -36,6 +36,9 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Fetch ONNX models from GitHub Release
+        run: ./tool/fetch_models.sh
+
       - name: Resolve dependencies
         run: flutter pub get
 
@@ -88,6 +91,9 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             --install "ndk;${ANDROID_NDK_VERSION}"
 
+      - name: Fetch ONNX models from GitHub Release
+        run: ./tool/fetch_models.sh
+
       - run: flutter pub get
 
       - name: Build the debug APK
@@ -133,6 +139,9 @@ jobs:
             | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+
+      - name: Fetch ONNX models from GitHub Release
+        run: ./tool/fetch_models.sh
 
       - run: flutter pub get
 
@@ -183,6 +192,9 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Fetch ONNX models from GitHub Release
+        run: ./tool/fetch_models.sh
+
       - run: flutter pub get
 
       - name: Build for a device without signing
@@ -206,6 +218,9 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+
+      - name: Fetch ONNX models from GitHub Release
+        run: ./tool/fetch_models.sh
 
       - run: flutter pub get
 

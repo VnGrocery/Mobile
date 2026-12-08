@@ -57,3 +57,7 @@ app.*.map.json
 skills-lock.json
 .serena/
 .env
+
+# On-device ONNX model weights are hosted on GitHub Releases (see tool/fetch_models.sh);
+# lightweight JSON metadata files remain tracked in Git.
+assets/models/**/*.onnx
